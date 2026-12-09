@@ -70,14 +70,18 @@ $\lambda_*(C_1) = \log(1 + 2\pi/C_1)$ to establish the polynomial Tail-2 law
 $\log K_{\mathrm{Har}}^*(C_1; k) \ll_k C_1^{2k}(\log C_1)^8$ via an exact
 ${}_2F_1$ weight identity and finite $L^1$-variance excess $I(\lambda)$.
 Second, a synthetic spread-clump configuration ($c_* = 2\sqrt{2}$) matches
-exponent~$2$ at $k = 1$, stopping Harper's iteration at escape scale $B_*$
+exponent~$2$ under single-scale density penalties, stopping Harper's iteration at escape scale $B_*$
 gives a uniform linear Whitney-jump wall on $\BWh$, and admissible $p = 2$
 H\"older decoupling kills quadratic GUE-strength tails while preserving
 symmetric $m$-clumps.
 Third, universal Bernoulli shift domination on $B_2(C_0)$ alone collapses the
 $T$-exponent to $J_{-1}(T; B_2(C_0)) = T^{1 + o(1)}$ precisely for $k \le 1$,
 contrasting with no-$B_2$ symmetric clumps ($\Theta = \frac{1}{2}$) and the
-spread-clump $O(T)$ barrier.
+single-scale spread-clump contrast (multi-scale RH density bounds at
+intermediate shift $b_* = \sqrt{M}$ eliminate any $k = 1$ $O(T)$ barrier while
+retaining a quadratic $C_1^2 \log C_1$ spread-clump lower bound for all
+$k > 1$, matching Theorem~\ref{thm:main1}(6)'s exponent $2k$ as $k \to 1^+$;
+see the remark after Theorem~\ref{thm:main3}).
 Fourth, near-double splitting, surgical pinching, and Gaussian-copula Girsanov
 tilting ($r_c^{\mathrm{GC}}(\beta) = 0$) identify $\beta > 2$ repulsion and
 saddle decoupling above $b_*(\beta) L_2$ as necessary in Tail-1 models. Every
@@ -340,9 +344,13 @@ $C_1 \ge 0$, and $C_H > 0$.
 
 Our second main theorem separates two complementary aspects of Tail~2. Part~(1)
 constructs a synthetic zero-configuration model showing that the quadratic
-exponent~$2$ at $k = 1$ in Theorem~\ref{thm:main1}(6) is a sharp barrier
-against Hadamard-type upper bounds relying solely on the $B_2$ and $\BL$
-inequalities together with RH local-density costs. Parts~(2) and~(3) establish
+exponent~$2$ at $k = 1$ in Theorem~\ref{thm:main1}(6) is matched by a
+spread-clump barrier against Hadamard-type upper bounds relying solely on the
+$B_2$ and $\BL$ inequalities together with single-scale density costs (as
+formalized by the hypothesis $\Delta W_{\max} \le \frac{6}{5} M'\log M'$ in
+Part~(1) below; see the erratum and scope clarification remark following
+Theorem~\ref{thm:main3} regarding multi-scale RH density bounds at intermediate
+shift $b_* = \sqrt{M}$). Parts~(2) and~(3) establish
 the complementary linear Whitney-jump wall on $\BWh$ (for actual nontrivial
 zeros of $\zeta(s)$ under RH) and analyze admissible H\"older decoupling across
 dyadic escape-scale shells.
@@ -456,7 +464,7 @@ log-potential bump $g(\lambda)/2$ per zero (i.e.\ the maximal RH large-value
 cost $+\log\lvert\zeta\rvert$ inside the cleared void), contrasting with the
 full-clump amplification exponent $\Theta(1, 0, 1) = \frac{1}{2}$ at $u = 0$.
 
-\begin{theorem}[Sub-polynomial $B_2(C_0)$ collapse and fixed-gap / $O(T)$ contrasts]\label{thm:main3}
+\begin{theorem}[Sub-polynomial $B_2(C_0)$ collapse and fixed-gap / single-scale contrasts]\label{thm:main3}
 Assume the Riemann Hypothesis and fix $C_0 \ge 1$.
 \begin{enumerate}
   \item \emph{(Sub-polynomial $B_2(C_0)$ collapse: $\Theta_{B_2}(k) = 0$ for $\frac{1}{2} < k \le 1$.)}
@@ -496,10 +504,11 @@ Assume the Riemann Hypothesis and fix $C_0 \ge 1$.
           - \frac{2\log(\sqrt{2}\,e/c)}{\log L_T'},
       \qquad \Theta(1, 0, 1) = \tfrac{1}{2}.
     \]
-  \item \emph{(Contrast B: spread-clump $O(T)$ barrier inside $B_2(e)$.)}
+  \item \emph{(Contrast B: single-scale spread-clump contrast inside $B_2(e)$.)}
     Although $B_2(C_0)$ collapses $\Theta_{B_2}(1)$ from $\frac{1}{2}$ to $0$,
-    synthetic zero-configuration bounds using only $B_2(C_0)$ and RH
-    local-density constraints cannot reach $O(T)$: for every $M \ge 1$, the
+    synthetic zero-configuration models subject only to $B_2(C_0)$ and a
+    single-scale density cost $\Delta W_{\max} \le \frac{6}{5} M\log M$ fail to
+    reach $O(T)$: for every $M \ge 1$, the
     spread-clump configuration of Theorem~\ref{thm:main2}(1) satisfies
     $C_*(1; M) \le e$, and under the hypotheses of Theorem~\ref{thm:main2}(1)
     for any $C_1 > 1$, $\varepsilon \in (0, \frac{1}{4}]$, and $\Delta W_{\max}$,
@@ -510,6 +519,37 @@ Assume the Riemann Hypothesis and fix $C_0 \ge 1$.
     \]
 \end{enumerate}
 \end{theorem}
+
+\begin{remark}[Version~1.0.1 erratum and scope clarification: multi-scale RH density cost at $b_* = \sqrt{M}$]
+Every Lean~4-verified theorem and inequality in this paper---including
+Theorems~\ref{thm:main1}--\ref{thm:main4}, and in particular
+Theorem~\ref{thm:main2}(1) and Theorem~\ref{thm:main3}(3) under their explicit
+hypothesis $\Delta W_{\max} \le \frac{6}{5} M'\log M'$---is mathematically
+sound and unchanged from version~1.0.0. However, version~1.0.0 informally
+interpreted the single-scale density cost $p = e^{-(1 + \varepsilon) M\log M}$
+($\Delta W_{\max} \le \frac{6}{5} M\log M$) as RH-admissible at $k = 1$ and
+referred to Theorem~\ref{thm:main3}(3) as an RH $O(T)$ barrier inside $B_2(e)$.
+Subsequent multi-scale analysis shows that under unconditional RH, applying the
+Bui--Florea--Heycock shifted explicit formula at the intermediate shift
+$b_* = \sqrt{M}$ (where the spread clump produces
+$\Delta W(\sqrt{M}) = M\log M - O(M)$) together with homogeneous discrete
+moment bounds enforces the twice-stronger RH density penalty
+$\PP_{\mathrm{RH}} \ll e^{-2 M\log M + O(M)} = e^{-(2 - o(1)) M\log M}$.
+Consequently, at $k = 1$ the hypothesis
+$\Delta W_{\max} \le \frac{6}{5} M'\log M'$ is \emph{not} RH-admissible: under
+the repaired multi-scale RH density $p = e^{-(2 + \varepsilon) M\log M}$
+($\varepsilon > 0$) the spread-clump contribution decays at $k = 1$, so
+Theorem~\ref{thm:main3}(3) does \emph{not} obstruct
+$J_{-1}(T; B_2(C_0)) \ll_{C_0} T$ under RH (which will be established in a
+forthcoming major upgrade). By contrast, for every fixed $k > 1$ and any
+$0 < \varepsilon < 2(k - 1)$, the repaired density
+$p = e^{-(2 + \varepsilon) M\log M}$ yields
+$2k\Delta W_0(M) - (2 + \varepsilon) M\log M = (2k - 2 - \varepsilon) M\log M - O_k(M) > 0$
+for all sufficiently large $M$, retaining a quadratic
+$\Omega_{k, \varepsilon}(C_1^2 \log C_1)$ spread-clump lower bound for all
+$k > 1$ (matching Theorem~\ref{thm:main1}(6)'s $C_1$-exponent $2k$ in the limit
+$k \to 1^+$).
+\end{remark}
 
 Our fourth main theorem analyzes four explicit model obstructions governing
 Tail~1, namely $\mathcal{T}_1(C_0) = \{\mathcal{C}_{\mathrm{loc}}(T; \rho) > C_0\}$: two finite
@@ -654,9 +694,9 @@ Regime / Subset & Proved Bulk Bound / Benchmark & $k = 1$ Scaling & Matching Sha
 \midrule
 $\BL(C_0, C_1)$ fixed $C_1$ & $C_0^k K_{\mathrm{Har}}\,T L_T^{(k-1)^2}$ & $O_{C_0, C_1}(T)$ & Thm.~\ref{thm:main1}(1) (Gonek--Hejhal) \\
 $\BW(M_0, C_0, C_H/L_2)$ & $C_0^k K_{\mathrm{W}}\,T L_T^{(k-1)^2}$ & $O_{M_0, C_0, C_H}(T)$ & Embeds in $\BL$ (Thm.~\ref{thm:main1}(2)) \\
-$\BL(C_0, C_1)$ growing $C_1$ & $C_0^k e^{A_{\mathrm{Har}} C_1^{2k}(\log C_1)^8} T L_T^{(k-1)^2}$ & $e^{O(C_1^2(\log C_1)^8)} T$ & Spread clump $\ge c C_1^2\log C_1$ (Thm.~\ref{thm:main2}(1)) \\
+$\BL(C_0, C_1)$ growing $C_1$ & $C_0^k e^{A_{\mathrm{Har}} C_1^{2k}(\log C_1)^8} T L_T^{(k-1)^2}$ & $e^{O(C_1^2(\log C_1)^8)} T$ & Single-scale spread clump (Thm.~\ref{thm:main2}(1)) \\
 $\BWh(C_0, C_1^{\mathrm{base}}, B_*)$ & $K_0 C_0^k B_*^{-k^2} e^{2k(C_1^{\mathrm{base}}+\pi)B_*} T L_T^{(k-1)^2}$ & $e^{O(B_*)} T$ & Linear $B_*$; GUE kill (Thm.~\ref{thm:main2}(2--3)) \\
-$B_2(C_0)$ alone ($k \le 1$) & $K_{\mathrm{eff}} T \exp(A_0 L_T / L_2^2)$ & $T^{1 + o(1)}$ ($\Theta_{B_2} = 0$) & Spread clump seals $O(T)$ (Thm.~\ref{thm:main3}(1,3)) \\
+$B_2(C_0)$ alone ($k \le 1$) & $K_{\mathrm{eff}} T \exp(A_0 L_T / L_2^2)$ & $T^{1 + o(1)}$ ($\Theta_{B_2} = 0$) & Single-scale contrast (Thm.~\ref{thm:main3}(1,3)) \\
 No-$B_2$ fixed gap $\delta_0$ & Phase-plane exp.\ $\Theta(k, 0, 1)$ & Lower bd.\ $\Theta = \frac{1}{2}$ & Symmetric clump (Thm.~\ref{thm:main3}(2)) \\
 Tail~1 ($\mathcal{T}_1(C_0)$) & Open under RH alone & $\beta > 2$ + decoup. & Near-double, surgical, $r_c^{\mathrm{GC}} = 0$ (Thm.~\ref{thm:main4}) \\
 \bottomrule
@@ -681,18 +721,19 @@ Finally, an RH short-interval zero count of Carneiro--Chandee--Milinovich
 type~\cite{CarneiroChandeeMilinovich2013} and Stieltjes integration by parts
 embed $\BW$ into $\BL$.
 
-\medskip\noindent\textbf{Design Rationale: Why $B_2(C_0)$ Alone Fails $O(T)$ at $k = 1$.}
+\medskip\noindent\textbf{Design Rationale: Why Fixed-Shift Bounds on $B_2(C_0)$ Motivate the Linear-Shift Bulk $\BL(C_0, C_1)$.}
 A natural first attempt to prove $J_{-1} \ll T$ under RH is to excise only the
 local repulsion tail $\{\mathcal{C}_{\mathrm{loc}}(T; \rho) > C_0\}$ and try to bound
-$J_{-1}(T; B_2(C_0))$ directly via a horizontal shift to $\frac{1}{2} + \alpha_0 + i\gamma$.
+$J_{-1}(T; B_2(C_0))$ directly via a single fixed horizontal shift to $\frac{1}{2} + \alpha_0 + i\gamma$.
 At $k = \frac{1}{2}$, this succeeds immediately because the companion
 micro-window moment~\cite{Sun2026MicroWindow} bounds
 $\mathcal{M}_{-1/2}^{\mathrm{hor}}(T; \alpha_0) \ll T L_T^{5/4}$ on all zeros.
-At $k = 1$, however, moving $M$ zeros symmetrically to unfolded positions
+At $k \ge 1$, however, moving $M$ zeros symmetrically to unfolded positions
 $\pm\sqrt{M}(1 + (j + 1)/M)$ keeps $C_*(1; M) \le e$ inside $B_2(e)$ while
-creating an $O(\sqrt{M})$ logarithmic shift excess at scale $b \asymp \sqrt{M}$,
-driving $\lvert\zeta'(\rho)\rvert^{-2}$ super-polylogarithmically above $T$
-(Theorem~\ref{thm:main2}(1)). To feed a shifted prime-sum majorant at variable
+creating an $O(\sqrt{M})$ logarithmic shift excess at scale $b \asymp \sqrt{M}$
+(Theorem~\ref{thm:main2}(1); see the remark following Theorem~\ref{thm:main3}
+for how multi-scale RH density bounds at $b_* = \sqrt{M}$ separate $k = 1$ from
+$k > 1$). To feed a shifted prime-sum majorant at variable
 scale $x = T^\beta$ with $b = \lambda/(2\pi\beta)$, the shift contribution
 $H(T, b; \rho)$ must grow at most linearly in $b$ across
 $b \in [1, b_{\max}]$; this balancing requirement uniquely forces the
@@ -1297,8 +1338,10 @@ to $C_1 = o(L_2^{1/2} L_3^{-4})$ for $T L_T^{o(1)}$ bounds.
 \section{Spread-Clump Sharpness, Whitney-Jump Scaling, and Admissible H\"older Decoupling}\label{sec:whit-ref}
 
 \subsection*{Proof Strategy Roadmap}
-We first prove that the quadratic exponent~$2$ in Theorem~\ref{thm:main1}(6) at
-$k = 1$ is matched by the synthetic $M$-point spread-clump configuration,
+We first prove that under the single-scale density hypothesis
+$\Delta W_{\max} \le \frac{6}{5} M'\log M'$ (see the remark following
+Theorem~\ref{thm:main3}), the quadratic exponent~$2$ in Theorem~\ref{thm:main1}(6)
+at $k = 1$ is matched by the synthetic $M$-point spread-clump configuration,
 finding its exact continuum shift profile $\psi(c)$ and proving unique global
 maximality at $c_* = 2\sqrt{2}$. We then develop a complementary regime for
 actual $\zeta$-zeros whose shift excess is localized at small scales $b < B_*$:
@@ -1551,8 +1594,8 @@ $k > \frac{1}{2}$ via a discrete layer-cake decomposition, a general-$k$
 holomorphic Euler-product tilt, and dyadic prime-block tail bounds. Combining
 the two yields the sub-polynomial collapse $J_{-1}(T; B_2(C_0)) = T^{1 + o(1)}$
 ($\Theta_{B_2}(1) = 0$), which we contrast with both the fixed-gap no-$B_2$
-symmetric-clump exponent $\Theta(1, 0, 1) = \frac{1}{2}$ and the spread-clump
-$O(T)$ barrier.
+symmetric-clump exponent $\Theta(1, 0, 1) = \frac{1}{2}$ and the single-scale
+spread-clump contrast.
 
 \medskip\noindent\textbf{Design Rationale: Why Bernoulli's Inequality Collapses $\Theta_{B_2} = 0$ If and Only If $k \le 1$.}
 Without a linear-shift cap $H(T, b; \rho) \le C_1 b$, one cannot stop a cluster
@@ -2001,7 +2044,8 @@ and zero avoidable statement weakenings (see the representation audit in
 
 The standalone verification repository
 \begin{center}
-  \url{https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse}
+  \url{https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse}\\
+  (Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24996920}{\texttt{10.5281/zenodo.24996920}})
 \end{center}
 provides a five-minute referee audit path:
 \begin{itemize}

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this preprint, Lean 4 formalization, or FLINT verification suite, please cite it as below."
 type: software
 title: "Multi-Scale Bulk Gonek–Hejhal Bounds, Optimal-λ Tail Compression, Whitney-Jump Scaling, and Sub-Polynomial B₂ Collapse Under the Riemann Hypothesis"
-version: "1.0.0"
+version: "1.0.1"
 doi: "10.5281/zenodo.24996920"
 date-released: "2026-12-09"
 license: MIT
@@ -18,12 +18,12 @@ abstract: >-
   theorems for the Gonek–Hejhal discrete negative moments J₋ₖ(T): (1) multi-scale
   bulk closure for all k ≥ 1/2 on B_L(C₀, C₁) (O(T) at k = 1), shrinking-window
   embedding, exact two-tail split, and optimal-λ polynomial Tail-2 compression via
-  exact ₂F₁ weights and finite L¹-variance; (2) matching spread-clump sharpness
-  (c⁎ = 2√2) pinning exponent 2, a uniform linear Whitney-jump wall on B_Whit, and
+  exact ₂F₁ weights and finite L¹-variance; (2) matching single-scale spread-clump
+  sharpness (c⁎ = 2√2) pinning exponent 2, a uniform linear Whitney-jump wall on B_Whit, and
   admissible p = 2 Hölder decoupling killing quadratic GUE tails; (3) sub-polynomial
   B₂(C₀) collapse J₋₁(T; B₂(C₀)) = T^(1 + o(1)) (Θ(B₂) = 0 iff k ≤ 1) contrasted with
-  the fixed-gap no-B₂ symmetric-clump exponent Θ = 1/2 and the spread-clump O(T)
-  barrier; and (4) Tail-1 obstructions via near-double splitting, surgical pair-pinching,
+  the fixed-gap no-B₂ symmetric-clump exponent Θ = 1/2 and the single-scale spread-clump
+  contrast; and (4) Tail-1 obstructions via near-double splitting, surgical pair-pinching,
   exact Gaussian-copula Girsanov tilting (r_c(GC, β) = 0), and four-coupling separation.
   Every numbered result is formally verified end-to-end from Mathlib in Lean 4 across
   five independent kernels in three languages.
