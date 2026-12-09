@@ -1,0 +1,2090 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Multi-Scale Bulk Gonek-Hejhal Bounds, Optimal-Lambda Tail Compression, Whitney-Jump Scaling, and Sub-Polynomial B2 Collapse Under the Riemann Hypothesis},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={Riemann zeta function, Riemann Hypothesis, Gonek-Hejhal conjecture, negative discrete moments, Harper iteration, Whitney-jump bulk, Girsanov tilting, Lean 4 formalization},
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\numberwithin{equation}{section}
+\raggedbottom
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\BL}{B_{\mathrm{L}}}
+\newcommand{\BW}{B_{\mathrm{W}}}
+\newcommand{\BWh}{B_{\mathrm{Whit}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title[Multi-Scale Bulk Gonek--Hejhal Bounds and Sub-Polynomial $B_2$ Collapse]{Multi-Scale Bulk Gonek--Hejhal Bounds, Optimal-$\lambda$ Tail Compression, Whitney-Jump Scaling, and Sub-Polynomial $B_2$ Collapse Under the Riemann Hypothesis}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 9, 2026}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.5em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.5em}%
+}
+\makeatother
+
+\subjclass[2020]{Primary 11M26; Secondary 11M06, 11N05, 68V20}
+\keywords{Riemann zeta-function, Riemann Hypothesis, Gonek--Hejhal conjecture, negative discrete moments, Harper iteration, Whitney-jump bulk, Girsanov tilting, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+Assuming the Riemann Hypothesis (RH) alone---with no spacing, simplicity, or
+local zero-density hypotheses---we prove four structural theorems for the
+Gonek--Hejhal discrete negative moments $J_{-k}(T)$.
+First, on the multi-scale linear-shift bulk $\BL(C_0, C_1)$, we prove bounds
+$J_{-k}(T; \BL) \ll T L_T^{(k-1)^2}$ ($O(T)$ at $k = 1$), embed shrinking
+local-density windows $\BW \subseteq \BL$, split $J_{-k}(T)$ into $\BL$ plus
+local-repulsion Tail~1 and shift-excess Tail~2, and optimize
+$\lambda_*(C_1) = \log(1 + 2\pi/C_1)$ to establish the polynomial Tail-2 law
+$\log K_{\mathrm{Har}}^*(C_1; k) \ll_k C_1^{2k}(\log C_1)^8$ via an exact
+${}_2F_1$ weight identity and finite $L^1$-variance excess $I(\lambda)$.
+Second, a synthetic spread-clump configuration ($c_* = 2\sqrt{2}$) matches
+exponent~$2$ at $k = 1$, stopping Harper's iteration at escape scale $B_*$
+gives a uniform linear Whitney-jump wall on $\BWh$, and admissible $p = 2$
+H\"older decoupling kills quadratic GUE-strength tails while preserving
+symmetric $m$-clumps.
+Third, universal Bernoulli shift domination on $B_2(C_0)$ alone collapses the
+$T$-exponent to $J_{-1}(T; B_2(C_0)) = T^{1 + o(1)}$ precisely for $k \le 1$,
+contrasting with no-$B_2$ symmetric clumps ($\Theta = \frac{1}{2}$) and the
+spread-clump $O(T)$ barrier.
+Fourth, near-double splitting, surgical pinching, and Gaussian-copula Girsanov
+tilting ($r_c^{\mathrm{GC}}(\beta) = 0$) identify $\beta > 2$ repulsion and
+saddle decoupling above $b_*(\beta) L_2$ as necessary in Tail-1 models. Every
+numbered result is verified in Lean~4 from Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $\zeta(s)$ denote the Riemann zeta-function, and write its nontrivial zeros
+as $\rho = \frac{1}{2} + i\gamma$ under the Riemann Hypothesis (RH), counted
+with multiplicity $m(\rho)$. Following Gonek~\cite{Gonek1989} and
+Hejhal~\cite{Hejhal1989}, define the discrete negative $2k$-th moment on the
+dyadic interval $(T, 2T]$ by
+\begin{equation}\label{eq:Jneg-def}
+  J_{-k}(T) \;:=\; \sum_{T < \gamma \le 2T} m(\rho)\,\lvert\zeta'(\rho)\rvert^{-2k},
+  \qquad
+  J_{-k}(T; S) \;:=\; \sum_{\substack{T < \gamma \le 2T \\ \rho \in S}}
+    m(\rho)\,\lvert\zeta'(\rho)\rvert^{-2k},
+\end{equation}
+where the sum runs over distinct nontrivial zeros $\rho$ with $T < \gamma \le 2T$
+(or in $S \subseteq \C$) weighted by $m(\rho)$, adopting the real-valued
+convention $0^{-2k} := 0$ for $k \neq 0$ (matching Mathlib's real power
+\code{Real.rpow}). Thus for $k > 0$, $J_{-k}(T; S)$ sums
+$\lvert\zeta'(\rho)\rvert^{-2k}$ over simple zeros in $S$ (while any
+hypothetical multiple zero lies in the unclosed Tail~1 $\mathcal{T}_1(C_0)$
+below and would render an extended-real sum $+\infty$); on every bulk subset
+$B_2, \BL, \BW, \BWh$, all zeros are simple by definition, so
+$\zeta'(\rho) \neq 0$ and the real- and extended-real definitions coincide
+identically. Gonek~\cite{Gonek1989} and
+Hejhal~\cite{Hejhal1989} conjectured that $J_{-k}(T) \asymp_k T (\log T)^{(k-1)^2}$,
+while subsequent random-matrix analyses of Hughes, Keating, and
+O'Connell~\cite{HughesKeatingOConnell2000} and Berry and
+Keating~\cite{BerryKeating2002} predicted that this asymptotic holds for
+$k < \frac{3}{2}$ and undergoes a phase transition at $k = \frac{3}{2}$ driven
+by near-degenerate zero pairs. At the critical integer index $k = 1$, the
+conjecture predicts the linear bound $J_{-1}(T) \ll T$, which implies that
+almost all zeros are simple and places strong quantitative constraints on small
+values of $\lvert\zeta'(\rho)\rvert$.
+
+Prior upper bounds on $J_{-k}(T)$ fall into two lines. Under RH alone, Bui,
+Florea, and Milinovich~\cite[Theorem~1.1]{BuiFloreaMilinovich2024} bound
+$J_{-k}(T)$ restricted to a local-spacing subfamily of zeros (expected to have
+full density), obtaining nearly optimal upper bounds for $k \le \frac{1}{2}$,
+and extend to a larger subfamily under an additional $\lvert S(t)\rvert$
+hypothesis~\cite[Theorem~1.2]{BuiFloreaMilinovich2024}. Under RH together with
+a global hard-gap hypothesis between consecutive zeros, the first companion
+paper of this series~\cite{Sun2026HardGap} proves Gonek--Hejhal-order upper
+bounds for all $k > 0$. Under RH alone---without assuming simplicity or any
+spacing hypothesis---the second companion paper~\cite{Sun2026MicroWindow}
+closes the critical $k = \frac{1}{2}$ discrete horizontal negative moment down
+to the zero-spacing scale $\delta \ge c / \log T$, complementing the RH
+shifted-moment theorems of Bui and Florea~\cite{BuiFlorea2024} and Bui, Florea,
+and Heycock~\cite{BuiFloreaHeycock2026}. Yet for $k \ge 1$ under RH alone, it
+has remained unclear how large a bulk subfamily achieves the full
+Gonek--Hejhal order $T (\log T)^{(k - 1)^2}$ (and $O(T)$ at $k = 1$), how the
+bulk constant scales when the shift threshold is relaxed into the shift-excess
+tail, and what quantitative mechanisms obstruct the remaining local-repulsion
+tail.
+
+The purpose of this paper is to establish an RH-only structural decomposition
+of $J_{-k}(T)$ for $k \ge \frac{1}{2}$ (and especially $k = 1$), generalizing
+the local-spacing subfamily framework of~\cite{BuiFloreaMilinovich2024} to the
+multi-scale shifted Hadamard bulk $\BL(C_0, C_1)$ and shrinking local-density
+windows $\BW$ for all $k \ge \frac{1}{2}$, proving sub-polynomial $T^{1 + o(1)}$
+collapse on the local repulsion bulk $B_2(C_0)$ alone, and quantifying the
+matching extremal zero-configuration and probabilistic Tail-1 barriers. Every
+numbered result is formally verified end-to-end in Lean~4 directly from Mathlib
+(canonical repository:
+\url{https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse}).
+
+\subsection*{Notation and bulk sets}
+For $T > e^e$ (so $L_T > 0$ and $L_2 > 0$; for $L_4$ we take $T$ sufficiently
+large), define the iterated logarithmic scales
+\[
+  L_T := \log\frac{T}{2\pi}, \quad
+  L_2 := \log\log T, \quad
+  L_3 := \log L_2, \quad
+  L_4 := \log L_3, \quad
+  \alpha_0 := \frac{2\pi}{L_T}, \quad
+  b_{\max} := \frac{L_T}{2\pi L_2},
+\]
+and the unfolded vertical gap between two nontrivial zeros
+$\rho_1 = \frac{1}{2} + i\gamma_1$ and $\rho_2 = \frac{1}{2} + i\gamma_2$ by
+$u(\gamma_1, \gamma_2) := (\gamma_1 - \gamma_2) L_T / (2\pi) = (\gamma_1 - \gamma_2)/\alpha_0$.
+For any nontrivial zero $\rho_0 = \frac{1}{2} + i\gamma_0$, define the local
+repulsion product
+\begin{equation}\label{eq:C1-def}
+  \mathcal{C}_{\mathrm{loc}}(T; \rho_0) \;:=\; \exp\!\left(
+    \sum_{\rho \neq \rho_0} m(\rho)\,\log\!\left(1 + u(\gamma_0, \gamma)^{-2}\right)
+  \right)
+  \;=\; \prod_{\rho \neq \rho_0} \bigl(1 + u(\gamma_0, \gamma)^{-2}\bigr)^{m(\rho)},
+\end{equation}
+and, for any horizontal shift parameter $b \ge 0$, the shifted Hadamard
+log-ratio
+\begin{equation}\label{eq:Hshift-def}
+  H(T, b; \rho_0) \;:=\;
+  \frac{1}{2}\sum_{\rho} m(\rho)\,\log\!\left(
+    \frac{(1 + b)^2 + u(\gamma_0, \gamma)^2}{1 + u(\gamma_0, \gamma)^2}
+  \right) - \pi b,
+\end{equation}
+where the sums in \eqref{eq:C1-def} and \eqref{eq:Hshift-def} run over all
+nontrivial zeros $\rho$ of $\zeta(s)$ in the critical strip (both $\gamma > 0$
+and $\gamma < 0$, with \eqref{eq:Hshift-def} including $\rho = \rho_0$). For
+$k > 0$, $\delta > 0$, and $S \subseteq \C$, write the discrete horizontal
+shifted negative moment as
+\begin{equation}\label{eq:Mhor-def}
+  \mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta, S) \;:=\;
+  \sum_{\substack{T < \gamma \le 2T \\ \rho \in S}}
+    m(\rho)\,\bigl\lvert\zeta\!\bigl(\tfrac{1}{2} + \delta + i\gamma\bigr)\bigr\rvert^{-2k},
+  \qquad
+  \mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta) := \mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta, \C).
+\end{equation}
+We organize the nontrivial zeros in $(T, 2T]$ into four nested bulk sets and
+two disjoint tail sets:
+\begin{itemize}
+  \item \emph{Local repulsion-product bulk:}
+    $B_2(T; C_0) := \{\rho \text{ simple} : \mathcal{C}_{\mathrm{loc}}(T; \rho) \le C_0\}$.
+  \item \emph{Multi-scale linear-shift bulk:}
+    $\BL(T; C_0, C_1) := \{\rho \in B_2(T; C_0) : H(T, b; \rho)/b \le C_1
+    \text{ for all } b \in [1, b_{\max}]\}$.
+  \item \emph{Shrinking bounded-local-density window bulk:}
+    $\BW(T; M_0, C_0, H)$ consists of all $\rho \in B_2(T; C_0)$ such that
+    $N(a, a + \alpha_0] \le M_0$ for every $[a, a + \alpha_0] \subseteq [\gamma - H, \gamma + H]$,
+    where $N(a, b]$ counts nontrivial zeros (with multiplicity) having
+    ordinate in $(a, b]$.
+  \item \emph{Whitney-jump bulk:}
+    the set $\BWh(T; C_0, C_1^{\mathrm{base}}, B_*)$ consists of all
+    $\rho \in B_2(T; C_0)$ such that
+    $H(T, b; \rho)/b \le C_1^{\mathrm{base}}$ for every
+    $b \in [B_*, b_{\max}]$ (with no cap on scales $b < B_*$).
+    Equivalently, defining the Whitney escape scale
+    $b_{\mathrm{esc}}(\rho) := \inf\{b_0 \ge 1 : \sup_{b \in [b_0, b_{\max}]} H(T, b; \rho)/b \le C_1^{\mathrm{base}}\}$,
+    we have $\BWh(T; C_0, C_1^{\mathrm{base}}, B_*) = \{\rho \in B_2(T; C_0) : b_{\mathrm{esc}}(\rho) \le B_*\}$.
+  \item \emph{Tail~1 (local repulsion tail)} and \emph{Tail~2 (shift-excess tail):}
+    \[
+      \mathcal{T}_1(T; C_0) := B_2(T; C_0)^c,
+      \qquad
+      \mathcal{T}_2(T; C_0, C_1) :=
+      \bigl\{\rho \in B_2(T; C_0) : \exists\, b \in [1, b_{\max}],\;
+      H(T, b; \rho)/b > C_1\bigr\}.
+    \]
+\end{itemize}
+Whenever $T$ is clear from context, we abbreviate $B_2(C_0) = B_2(T; C_0)$,
+$\BL(C_0, C_1) = \BL(T; C_0, C_1)$, and similarly for $\BW$ and $\BWh$. Let
+$\varphi_{\mathrm{g}} := (1 + \sqrt{5})/2$ denote the golden ratio and set
+$\lambda_{\mathrm{unit}} := 2\log\varphi_{\mathrm{g}}$. For any $\lambda > 0$ and $C_1 \ge 0$,
+define the shifted prime-sum slope constant
+\begin{equation}\label{eq:C2-def}
+  C_2(\lambda; C_1) \;:=\; \frac{C_1}{2\pi}\lambda - \log(1 - e^{-\lambda}),
+\end{equation}
+and recall the Carneiro--Chandee / Bui--Florea--Heycock majorant weight
+\cite{CarneiroChandee2011,BuiFloreaHeycock2026} for $u \in (0, 1]$ and
+$\lambda > 0$:
+\begin{equation}\label{eq:wlam-def}
+  w_\lambda(u) \;:=\; u e^{-\lambda u}\sum_{j = 0}^{\infty} (j + 1) e^{-\lambda j}
+  \left(\frac{1}{u + j} - \frac{e^{-2\lambda(1 - u)}}{j + 2 - u}\right).
+\end{equation}
+
+\subsection*{Main theorems}
+Our first main theorem establishes Gonek--Hejhal-order upper bounds on $\BL$
+and $\BW$ under RH alone, splits $J_{-k}(T)$ identically into two tails, and
+compresses the Tail-2 growth constant from double-exponential to polynomial in
+$C_1$ by optimizing $\lambda$ to $\lambda_*(C_1)$.
+
+\begin{theorem}[Multi-scale bulk closure, shrinking-window embedding, two-tail split, and optimal-$\lambda$ polynomial Tail-2 law]\label{thm:main1}
+Assume the Riemann Hypothesis. Fix $k \ge \frac{1}{2}$, $M_0 \ge 1$, $C_0 \ge 1$,
+$C_1 \ge 0$, and $C_H > 0$.
+\begin{enumerate}
+  \item \emph{(All-$k$ multi-scale bulk closure; $O(T)$ at $k = 1$.)}
+    There exist $K_{\mathrm{Har}} > 0$ and $T_0 \ge 1000$ (depending on
+    $k, C_0, C_1$) such that for all $T \ge T_0$,
+    \[
+      \mathcal{M}_{-k}^{\mathrm{hor}}(T; \alpha_0, \BL(C_0, C_1))
+        \le K_{\mathrm{Har}}\,T L_T^{1 + k^2},
+      \qquad
+      J_{-k}(T; \BL(C_0, C_1))
+        \le C_0^k K_{\mathrm{Har}}\,T L_T^{(k - 1)^2}.
+    \]
+    In particular, at $k = 1$, there exist $K_1 > 0$ and $T_1 \ge 1000$ such
+    that $J_{-1}(T; \BL(C_0, C_1)) \le C_0 K_1 T$ for all $T \ge T_1$.
+  \item \emph{(Shrinking bounded-local-density window embedding.)}
+    There exist $T_{\mathrm{W}} \ge 1000$ and $C_1' > 0$ such that for all
+    $T \ge T_{\mathrm{W}}$ and every $C_0' \in \R$, every zero
+    $\rho_0 \in \BW(T; M_0, C_0', C_H/L_2)$ with $T < \gamma_0 \le 2T$ belongs
+    to $\BL(T; C_0', C_1')$, and hence
+    $J_{-k'}(T; \BW(M_0, C_0', C_H/L_2)) \le J_{-k'}(T; \BL(C_0', C_1'))$ for
+    every $k' \in \R$. Consequently, there exist $K_{\mathrm{W}} > 0$ and
+    $T_{\mathrm{W},0} \ge 1000$ (depending on $k, M_0, C_0, C_H$) such that
+    $J_{-k}(T; \BW(M_0, C_0, C_H/L_2)) \le C_0^k K_{\mathrm{W}} T L_T^{(k-1)^2}$
+    for all $T \ge T_{\mathrm{W},0}$.
+  \item \emph{(Exact two-tail split.)}
+    For all $T > e^e$ and $k', C_0', C_1' \in \R$,
+    \[
+      J_{-k'}(T) \;=\; J_{-k'}(T; \BL(C_0', C_1'))
+        + J_{-k'}(T; \mathcal{T}_1(C_0'))
+        + J_{-k'}(T; \mathcal{T}_2(C_0', C_1')).
+    \]
+  \item \emph{(Optimal-$\lambda$ logarithmic compression.)}
+    For every $C_1' > 0$, the function $\lambda \mapsto C_2(\lambda; C_1')$ on
+    $(0, \infty)$ achieves its unique global minimum at
+    $\lambda_*(C_1') := \log(1 + 2\pi / C_1')$, with
+    $C_2^*(C_1') := C_2(\lambda_*(C_1'); C_1')$ satisfying
+    \[
+      \log\!\left(1 + \frac{C_1'}{2\pi}\right)
+        \;<\; C_2^*(C_1') \;<\;
+      1 + \log\!\left(1 + \frac{C_1'}{2\pi}\right).
+    \]
+  \item \emph{(Exact ${}_2F_1$ closure and finite $L^1$-variance excess.)}
+    Setting $q := e^{-\lambda}$ and
+    ${}_2F_1(1, a; a + 1; q) := \sum_{n = 0}^{\infty} \frac{a}{a + n} q^n$,
+    for every $\lambda > 0$ and $u \in (0, 1]$ we have
+    \begin{equation}\label{eq:wlam-2f1}
+      \begin{aligned}
+        w_\lambda(u) \;=\; e^{-\lambda u}\biggl(
+          1 &+ u\biggl(
+            \frac{1 - e^{-2\lambda(1 - u)}}{1 - q} - 1
+            + \frac{1 - u}{u + 1}\,q\,{}_2F_1(1, u + 1; u + 2; q) \\
+            &\qquad + e^{-2\lambda(1 - u)}\frac{1 - u}{2 - u}\,
+              {}_2F_1(1, 2 - u; 3 - u; q)
+          \biggr)
+        \biggr).
+      \end{aligned}
+    \end{equation}
+    Moreover, the $L^1$-variance excess integral
+    $I(\lambda) := \int_0^1 \frac{w_\lambda(u)^2 - 1}{u}\dd u$ satisfies
+    \begin{equation}\label{eq:Ivar-asymp}
+      \left\lvert I(\lambda) - \frac{1}{3}\left(\log\frac{1}{\lambda}\right)^2 \right\rvert
+        \;\le\; 19\log\frac{1}{\lambda} + 255
+      \qquad \bigl(0 < \lambda \le \tfrac{1}{2}\bigr),
+    \end{equation}
+    and there exists an absolute constant $C_v > 0$ such that for all
+    $0 < \lambda \le \frac{1}{2}$ and $x \ge 2$ with
+    $(\log(1/\lambda))^2 \le \log x$,
+    \[
+      \sum_{p \le x} \frac{w_\lambda(\log p / \log x)^2}{p}
+        \;\le\; \log\log x + I(\lambda) + C_v.
+    \]
+  \item \emph{(Optimal-$\lambda$ polynomial Tail-2 law.)}
+    There exists a constant $A_{\mathrm{Har}} > 0$ (depending on $k, C_0$, and
+    strictly independent of $C_1'$) such that for every $C_1' \ge 2$, there
+    exists $T_0 \ge 1000$ such that for all $T \ge T_0$,
+    \[
+      J_{-k}(T; \BL(C_0, C_1'))
+        \;\le\; C_0^k K_{\mathrm{Har}}^*(C_1'; k)\,T L_T^{(k - 1)^2},
+      \qquad
+      K_{\mathrm{Har}}^*(C_1'; k) := \exp\!\bigl(A_{\mathrm{Har}} (C_1')^{2k} (\log C_1')^8\bigr).
+    \]
+\end{enumerate}
+\end{theorem}
+
+Our second main theorem separates two complementary aspects of Tail~2. Part~(1)
+constructs a synthetic zero-configuration model showing that the quadratic
+exponent~$2$ at $k = 1$ in Theorem~\ref{thm:main1}(6) is a sharp barrier
+against Hadamard-type upper bounds relying solely on the $B_2$ and $\BL$
+inequalities together with RH local-density costs. Parts~(2) and~(3) establish
+the complementary linear Whitney-jump wall on $\BWh$ (for actual nontrivial
+zeros of $\zeta(s)$ under RH) and analyze admissible H\"older decoupling across
+dyadic escape-scale shells.
+
+For any integer $M \ge 1$, define the synthetic \emph{$M$-point spread-clump
+configuration}, relocating $M$ symmetric pairs of points on the real axis from
+unfolded positions $\pm(\sqrt{M} + j + 1)$ to $\pm u_j$ with
+$u_j := \sqrt{M}(1 + (j + 1)/M)$ ($0 \le j < M$), with synthetic repulsion
+product, shifted Hadamard contribution, and central log-derivative gain
+\begin{align*}
+  C_*(1; M) &:= \prod_{j = 0}^{M - 1} \bigl(1 + u_j^{-2}\bigr)^2, \qquad
+  H_{\mathrm{cl}}(b; M) := \sum_{j = 0}^{M - 1} \log\!\bigl(1 + b^2 u_j^{-2}\bigr), \\
+  \Delta W_0(M) &:= \sum_{j = 0}^{M - 1} \log\!\frac{1 + (\sqrt{M} + j + 1)^2}{1 + u_j^2}.
+\end{align*}
+Here $H_{\mathrm{cl}}(b; M)$ captures the leading-order shifted Hadamard pair
+sum at scale $b \asymp \sqrt{M}$ (agreeing with
+$\sum_{j=0}^{M-1}\log\frac{(1+b)^2 + u_j^2}{1 + u_j^2}$ up to $O(b/\sqrt{M})$).
+In a synthetic ensemble embedding density $p = e^{-(1 + \varepsilon)\Delta W_{\max}}$
+of such clumps (where $\Delta W_{\max} \ge 0$ denotes the maximal potential
+drop governing the RH large-deviation density cost), the net logarithmic gain
+in $J_{-1}/T$ is $2\Delta W_0(M) - (1 + \varepsilon)\Delta W_{\max}$. Define
+also the H\"older net exponent
+$f_{\mathrm{H}}(p; L, \Lambda) := (p - 1) L - \Lambda + \Lambda / p$ and
+its unconstrained minimizer $p_*(L, \Lambda) := \sqrt{\Lambda / L}$.
+
+\begin{theorem}[Spread-clump sharpness, Whitney-jump linear wall, and admissible H\"older envelope]\label{thm:main2}
+Assume the Riemann Hypothesis. Fix $k > 0$, $C_0 \ge 1$, $C_1^{\mathrm{base}} \ge 0$,
+$c_{\mathrm{GUE}} > 0$, and an integer $M \ge 2$.
+\begin{enumerate}
+  \item \emph{(Synthetic spread-clump configuration matching exponent~$2$.)}
+    For every $c > 0$, the continuum shift profile
+    $\psi(c) := \frac{1}{c}\int_1^2 \log(1 + c^2 / t^2)\dd t$ equals
+    $(2\log(1 + c^2/4) - \log(1 + c^2))/c + 2(\arctan(2/c) - \arctan(1/c))$ and
+    attains its unique global maximum
+    $\psi_{\max} := \psi(c_*) = 2(\arctan\frac{1}{\sqrt{2}} - \arctan\frac{1}{2\sqrt{2}}) > 0$
+    at $c_* = 2\sqrt{2}$. The $M$-point spread-clump configuration satisfies
+    \[
+      C_*(1; M) \le e, \qquad
+      \frac{H_{\mathrm{cl}}(b; M)}{b} \le \psi_{\max}\sqrt{M} \quad (b > 0), \qquad
+      \Delta W_0(M) \ge M\log M - (4\log 2) M - 3.
+    \]
+    Consequently, for every $C_1 > 1$, $\varepsilon \in (0, \frac{1}{4}]$,
+    $\Delta W_{\max} \in \R$, and integer $M' \ge 2$ satisfying
+    $\frac{1}{2}(C_1/\psi_{\max})^2 \le M' \le (C_1/\psi_{\max})^2$,
+    $\Delta W_{\max} \le \frac{6}{5} M'\log M'$,
+    $(4\log 2) M' + 3 \le \frac{1}{8} M'\log M'$, and
+    $\frac{1}{2}\log C_1 \le \log M'$, the synthetic configuration satisfies
+    the bulk inequalities $C_*(1; M') \le e$ and
+    $H_{\mathrm{cl}}(b; M')/b \le C_1$ for all $b > 0$ while forcing the
+    exponent-$2$ lower bound
+    \[
+      2\Delta W_0(M') - (1 + \varepsilon)\Delta W_{\max}
+        \;\ge\; \frac{1}{16\psi_{\max}^2}\,C_1^2\log C_1.
+    \]
+  \item \emph{($T_0$-uniform linear Whitney-jump wall on $\BWh$.)}
+    At the stopped shift $\beta_K = \lambda_{\mathrm{unit}}/(2\pi B_*)$
+    ($B_* > 0$), the golden-ratio factor cancels identically:
+    $C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}})/\beta_K = (C_1^{\mathrm{base}} + \pi) B_*$.
+    Moreover, there exist constants $c_0, B_{\mathrm{crit}}, K_0 > 0$ and
+    $T_0 \ge 1000$ (depending on $k, C_0, C_1^{\mathrm{base}}$, and strictly
+    independent of $B_*$) such that uniformly for all $T \ge T_0$ and every
+    $B_* \in [B_{\mathrm{crit}},\, c_0 L_T / L_2^2]$,
+    \[
+      J_{-k}(T; \BWh(C_0, C_1^{\mathrm{base}}, B_*))
+        \;\le\; K_0 C_0^k T L_T^{(k - 1)^2} B_*^{-k^2}
+          \exp\!\bigl(2k(C_1^{\mathrm{base}} + \pi) B_*\bigr).
+    \]
+  \item \emph{(Admissible H\"older envelope: GUE quadratic kill vs.\ symmetric clump preservation.)}
+    For all $L, \Lambda > 0$, $p_* = \sqrt{\Lambda / L}$ uniquely minimizes
+    $p \mapsto f_{\mathrm{H}}(p; L, \Lambda)$ on $(0, \infty)$ with minimum
+    $-(\sqrt{\Lambda} - \sqrt{L})^2$. At the admissible exponent $p = 2$,
+    for any $L \in \R$, quadratic GUE-strength shell tails decay
+    super-exponentially:
+    \[
+      \lim_{B \to \infty} \exp\!\Bigl(
+        f_{\mathrm{H}}\bigl(2; L, c_{\mathrm{GUE}} B^2\bigr)
+        + 2(C_1^{\mathrm{base}} + \pi) B
+      \Bigr) \;=\; 0.
+    \]
+    By contrast, for every $p \ge 1$, $m \ge 1$, $C_0' \in \R$, and
+    $\Lambda_m \le \frac{21}{20} m\log m$, the symmetric $m$-clump H\"older
+    exponent retains a uniformly positive slope:
+    $2 m\log m - C_0' m - (1 - 1/p)\Lambda_m \ge \frac{19}{20} m\log m - C_0' m$.
+\end{enumerate}
+\end{theorem}
+
+Our third main theorem drops the multi-scale shift condition
+$H(T, b; \rho)/b \le C_1$ entirely and bounds $J_{-k}(T; B_2(C_0))$ on the
+local repulsion-product bulk $B_2(C_0)$ alone. Define the power-of-$T$ excess
+exponent on a subset $S(T)$ by
+$\Theta_{S}(k) := \inf\{\theta \ge 0 : J_{-k}(T; S(T)) \ll_\theta T^{1 + \theta}\}$.
+For contrast without the $B_2$ constraint, consider a synthetic symmetric
+$(2r + 1)$-point clump compressed from integer unfolded positions
+$j \in \{-r, \dots, r\}$ into $\frac{j}{2r}\delta_0 \in [-\frac{\delta_0}{2}, \frac{\delta_0}{2}]$
+(for scale $\delta_0 = L_T^\gamma$, $\gamma \in [0, 1)$, and RH density
+parameter $\theta_{\max} \in (0, 1]$), with finite-product amplification ratio
+\[
+  R_{2r + 1, \delta_0}(u) \;:=\; \prod_{j = -r}^{r}
+    \frac{\delta_0^2 + (u - j)^2}{\delta_0^2 + (u - \frac{j}{2r}\delta_0)^2},
+\]
+phase-plane exponent
+$\Theta(k, \gamma, \theta_{\max}) := \max(0,\, k(1 - \gamma) - \theta_{\max}/2)$,
+and interior hole profile
+$g(\lambda) := 2\log\lambda + 2 - (1 + \lambda)\log(1 + \lambda) - (1 - \lambda)\log(1 - \lambda)$.
+The profile $g(\lambda)$ arises directly from the continuum logarithmic
+potential
+$\int_{-1}^{1} \log\lvert t - \lambda\rvert\dd t = (1 + \lambda)\log(1 + \lambda) + (1 - \lambda)\log(1 - \lambda) - 2$:
+comparing this potential at $u = \lambda r$ against a cleared zero-free
+interior hole of radius $\lambda r$ inside $(-r, r)$ gives the positive
+log-potential bump $g(\lambda)/2$ per zero (i.e.\ the maximal RH large-value
+cost $+\log\lvert\zeta\rvert$ inside the cleared void), contrasting with the
+full-clump amplification exponent $\Theta(1, 0, 1) = \frac{1}{2}$ at $u = 0$.
+
+\begin{theorem}[Sub-polynomial $B_2(C_0)$ collapse and fixed-gap / $O(T)$ contrasts]\label{thm:main3}
+Assume the Riemann Hypothesis and fix $C_0 \ge 1$.
+\begin{enumerate}
+  \item \emph{(Sub-polynomial $B_2(C_0)$ collapse: $\Theta_{B_2}(k) = 0$ for $\frac{1}{2} < k \le 1$.)}
+    There exist $K_{\mathrm{eff}}, A_0 > 0$ and $T_0 \ge 1000$ such that for all
+    $T \ge T_0$,
+    \[
+      J_{-1}(T; B_2(C_0))
+        \;\le\; K_{\mathrm{eff}}\,T \exp\!\left(\frac{A_0 L_T}{L_2^2}\right),
+    \]
+    and consequently, for every $\varepsilon > 0$,
+    $J_{-1}(T; B_2(C_0)) \le T^{1 + \varepsilon}$ for all sufficiently large $T$
+    (so $\Theta_{B_2}(1) = 0$). More generally, in the Bernoulli transfer bound
+    $\exp(O(L_T^{2 - 1/k} L_2^{-2}))$, the excess power of $L_T$ above $L_T^1$
+    inside the exponential---namely $\max(0,\, 2 - 1/k - 1)$---vanishes if and
+    only if $k \le 1$ (taking value $\frac{1}{3}$ at $k = \frac{3}{2}$, where
+    the transfer yields a super-polynomial bound in $T$), and for every
+    $k \in (\frac{1}{2}, 1]$ and $\varepsilon > 0$ we have
+    $J_{-k}(T; B_2(C_0)) \le T^{1 + \varepsilon}$ eventually (so
+    $\Theta_{B_2}(k) = 0$).
+  \item \emph{(Contrast A: fixed-gap no-$B_2$ symmetric-clump exponent $\Theta(1, 0, 1) = \frac{1}{2}$.)}
+    Without the $B_2$ constraint, the synthetic symmetric $(2r + 1)$-clump
+    ratio satisfies the Stirling floor
+    \[
+      R_{2r + 1, \delta_0}(u)
+        \;\ge\; 2\pi^2 r^2 \left(\frac{2r}{2\sqrt{2}\,e\,\delta_0}\right)^{4r}
+      \qquad \bigl(r \ge 1,\; \delta_0 > 0,\; \lvert u\rvert \le \tfrac{\delta_0}{2}\bigr),
+    \]
+    the interior hole profile $g$ has a unique peak
+    $\lambda_{\mathrm{h}} \in (\frac{1}{2}, \frac{17}{20})$ solving
+    $2/\lambda_{\mathrm{h}} = \log\frac{1 + \lambda_{\mathrm{h}}}{1 - \lambda_{\mathrm{h}}}$
+    with $c_{\mathrm{pos}} := g(\lambda_{\mathrm{h}})/2 = \frac{1}{2}\log\frac{\lambda_{\mathrm{h}}^2}{1 - \lambda_{\mathrm{h}}^2} \in (0, \frac{1}{2})$,
+    and for every $c > 0$, $\varepsilon > 0$, $L_T' > 1$, $r \ge c L_T'$, and
+    $\lvert u\rvert \le \frac{1}{2}$, the normalized logarithmic ratio satisfies
+    \[
+      \frac{\log R_{2r + 1, 1}(u) - (1 + \varepsilon)(2r)\log L_T'}{2r\log L_T'}
+        \;\ge\; 2\Theta(1, 0, 1) - \varepsilon
+          - \frac{2\log(\sqrt{2}\,e/c)}{\log L_T'},
+      \qquad \Theta(1, 0, 1) = \tfrac{1}{2}.
+    \]
+  \item \emph{(Contrast B: spread-clump $O(T)$ barrier inside $B_2(e)$.)}
+    Although $B_2(C_0)$ collapses $\Theta_{B_2}(1)$ from $\frac{1}{2}$ to $0$,
+    synthetic zero-configuration bounds using only $B_2(C_0)$ and RH
+    local-density constraints cannot reach $O(T)$: for every $M \ge 1$, the
+    spread-clump configuration of Theorem~\ref{thm:main2}(1) satisfies
+    $C_*(1; M) \le e$, and under the hypotheses of Theorem~\ref{thm:main2}(1)
+    for any $C_1 > 1$, $\varepsilon \in (0, \frac{1}{4}]$, and $\Delta W_{\max}$,
+    forces
+    \[
+      2\Delta W_0(M) - (1 + \varepsilon)\Delta W_{\max}
+        \;\ge\; (16\psi_{\max}^2)^{-1} C_1^2 \log C_1.
+    \]
+\end{enumerate}
+\end{theorem}
+
+Our fourth main theorem analyzes four explicit model obstructions governing
+Tail~1, namely $\mathcal{T}_1(C_0) = \{\mathcal{C}_{\mathrm{loc}}(T; \rho) > C_0\}$: two finite
+zero-ensemble perturbation models (near-double splitting under bandlimited
+pair-correlation control and surgical pair-pinching past $\beta > 2$) and two
+exact probabilistic coupling families modeling the joint distribution of the
+log-zeta field $G$ and nearest-neighbor repulsion exponent $E$.
+
+Let $\Phi$ and $\phi$ denote the standard normal cumulative distribution
+function and density on $\R$, with survival function
+$\overline{\Phi}(x) := 1 - \Phi(x)$ and Gaussian measure
+$\mu_{\mathrm{G}} = \mathcal{N}(0, 1)$. For $k > 0$, $\beta > 2k$, $L_2 \ge 0$,
+and $\lvert\rho\rvert \le 1$, define on $(\R^2, \mu_{\mathrm{G}}^{\otimes 2})$
+the Gaussian-copula variables
+\[
+  G_{\mathrm{GC}}(z_1, z_2) := \sqrt{L_2/2}\,\bigl(\rho z_2 + \sqrt{1 - \rho^2}\,z_1\bigr),
+  \qquad
+  E_{\mathrm{GC}}(z_1, z_2) := -\frac{1}{\beta}\log \overline{\Phi}(z_2),
+\]
+together with the Girsanov-tilted ratio
+\[
+  F_{k, \beta}(\lambda) \;:=\;
+  \int_{\R} \overline{\Phi}\bigl(w + k\sqrt{2}\,\lambda\bigr)^{-2k/\beta}
+    \dd\mu_{\mathrm{G}}(w).
+\]
+For the four-coupling separation, define also on
+$(\R^3, \mu_{\mathrm{G}}^{\otimes 3})$ the $\chi_2^2$-coupled pair
+$G_{\chi}(z_1, z_2, z_3) := \sqrt{L_2/2}\,(\rho z_2 + \sqrt{1 - \rho^2}\,z_1)$
+and $E_{\chi}(z_1, z_2, z_3) := (z_2^2 + z_3^2)/(2\beta)$; on
+$\R \times (0, 1)$ the Farlie--Gumbel--Morgenstern (FGM) copula density
+$p_\theta(z, v) := 1 + \theta(1 - 2\Phi(z))(1 - 2v)$ ($\lvert\theta\rvert \le 1$);
+and the saddle-decoupled bulk integral
+\[
+  \mathcal{S}_{\mathrm{dec}}(\beta, b, L_2) \;:=\;
+  e^{-L_2}\int_{-\infty}^{b\sqrt{2 L_2}}
+    e^{\sqrt{2 L_2}\,z}\,\overline{\Phi}(z)^{-2/\beta}\dd\mu_{\mathrm{G}}(z),
+  \qquad
+  b_*(\beta) \;:=\; \frac{1}{1 + \sqrt{2/\beta}}.
+\]
+In Part~(2) below, given a finite array of $N \ge 1$ baseline unfolded spacings
+$d_0 : \{1, \dots, N\} \to \R$, log-zeta values $G : \{1, \dots, N\} \to \R$, a
+subset $S \subseteq \{1, \dots, N\}$, and a pinched spacing $\eta_* > 0$,
+define the surgically pinched spacing vector by
+$d_{\mathrm{surg}, i} := \eta_*$ for $i \in S$ and $d_{\mathrm{surg}, i} := d_0(i)$
+for $i \notin S$.
+
+\begin{theorem}[Tail-1 model obstructions: near-double splitting, surgical pinching, and Gaussian-copula Girsanov law]\label{thm:main4}
+Fix $\beta > 2$, $k > 0$ with $\beta > 2k$, $L_2 \ge 0$, $\lvert\rho\rvert \le 1$,
+$\lvert\theta\rvert \le 1$, and $p_{\mathrm{dbl}} > 0$.
+\begin{enumerate}
+  \item \emph{(Near-double splitting threshold $\psi_c = O(1)$.)}
+    For any diverging target amplification sequence $\psi(n) \to \infty$
+    ($\psi(n) > 0$), splitting a density-$p_{\mathrm{dbl}}$ family of double
+    zeros in an $N$-zero bandlimited ensemble by unfolded separation
+    $\eta(n) := \sqrt{p_{\mathrm{dbl}} / \psi(n)}$ satisfies the exact
+    amplification ratio $p_{\mathrm{dbl}} / \eta(n)^2 = \psi(n)$ while both
+    $\eta(n) \to 0$ and the quadratic bandlimited form-factor perturbation
+    $2\pi^2 p_{\mathrm{dbl}} \eta(n)^2 = 2\pi^2 p_{\mathrm{dbl}}^2 / \psi(n) \to 0$.
+    (Hence any $o(1)$ bandlimited error budget admits arbitrarily large
+    amplification $\psi(n) \to \infty$, restricting the certifiable threshold
+    to $\psi_c = O(1)$.)
+  \item \emph{(Surgical pair-pinching past $\beta > 2$.)}
+    Set $p_* := \beta/(\beta - 2)$,
+    $p_{\mathrm{surg}} := (L_T')^{-p_*^2} (L_2')^{-1/2}$, and
+    $\eta_* := p_{\mathrm{surg}}^{1/\beta}$ (with $T > 0$, $L_T' > e$, and
+    $L_2' := \log L_T'$). For any $c_N, c_S > 0$, integer $N \ge 1$ with
+    $N \ge c_N T L_T'$, subset $S \subseteq \{1, \dots, N\}$ with
+    $\lvert S\rvert/N \ge c_S p_{\mathrm{surg}}$, and arrays $d_0, G$
+    satisfying $G_i \ge p_* L_2'$ for $i \in S$ and
+    $d_0(i) \neq 0$ for all $i \notin S$:
+    the continuous-moment perturbation proxy (comparing the pinched-set mass
+    $p_{\mathrm{surg}}$ against the height-$p_* L_2'$ factor $(L_T')^{2 p_* - 1}$
+    in $I_{-1}$) decays as a negative power of $L_T'$ via
+    $p_{\mathrm{surg}} (L_T')^{2p_* - 1} = (L_T')^{-4/(\beta - 2)^2} (L_2')^{-1/2}$
+    ($4/(\beta - 2)^2 > 0$), yet the discrete model sum satisfies
+    \[
+      (L_T')^{-2}\sum_{i = 1}^{N} e^{2 G_i}\bigl(1 + d_{\mathrm{surg}, i}^{-2}\bigr)
+        \;\ge\; c_N c_S\,T (L_T')^{2/(\beta - 2)} (L_2')^{-1/2 + 1/\beta}.
+    \]
+  \item \emph{(Exact Gaussian-copula Girsanov law $r_c^{\mathrm{GC}}(\beta) = 0$.)}
+    The bivariate Gaussian-copula moment ratio satisfies the exact identity
+    \[
+      \frac{\E\bigl[e^{2k(G_{\mathrm{GC}} + E_{\mathrm{GC}})}\bigr]}
+           {\E\bigl[e^{2k G_{\mathrm{GC}}}\bigr]}
+        \;=\; F_{k, \beta}\bigl(\rho\sqrt{L_2}\bigr),
+      \qquad
+      \lim_{\lambda \to \infty} \frac{\log F_{k, \beta}(\lambda)}{\lambda^2}
+        \;=\; \frac{2 k^3}{\beta - 2k}.
+    \]
+    In particular, along any sequence $\lambda_n \ge 0$, $F_{k, \beta}(\lambda_n)$
+    remains bounded if and only if $\lambda_n = O(1)$, so for nonnegative
+    correlations $\rho(T) \ge 0$, $O(T)$ holds if and only if
+    $\rho(T) = O(L_2^{-1/2})$ (in general, if and only if
+    $\max(0, \rho(T)) = O(L_2^{-1/2})$, giving critical positive correlation
+    $r_c^{\mathrm{GC}}(\beta) = 0$).
+  \item \emph{(Four-coupling separation.)}
+    \begin{itemize}
+      \item \emph{$\chi_2^2$ coupling:} $\E[G_{\chi} E_{\chi}] = 0$ (zero
+        linear correlation), yet
+        \[
+          e^{-L_2}\E\bigl[e^{2(G_{\chi} + E_{\chi})}\bigr]
+            \;=\; \frac{\beta}{\beta - 2}\exp\!\left(\frac{2\rho^2 L_2}{\beta - 2}\right).
+        \]
+      \item \emph{FGM copula:} $p_\theta$ has exact standard-normal and
+        $\mathrm{Unif}(0, 1)$ marginals, zero mean $\E[Z] = 0$, and exact
+        covariance $\E[Z \cdot (-\frac{1}{\beta}\log(1 - V))] = \frac{\theta}{2\beta\sqrt{\pi}}$
+        (positive for $\theta \in (0, 1]$, attaining maximum correlation
+        $r_{\mathrm{FGM}}^{\max} = (2\sqrt{\pi})^{-1}$ at $\theta = 1$), yet
+        for $G = \sqrt{L_2/2}\,Z$ and $E = -\frac{1}{\beta}\log(1 - V)$ the
+        moment ratio stays uniformly bounded:
+        $e^{-L_2}\E[e^{2(G + E)}] \le \frac{2\beta}{\beta - 2}$.
+      \item \emph{Linear factor threshold:}
+        $\int_0^\infty e^{2(1 + c)t}\beta e^{-\beta t}\dd t$ equals
+        $\frac{\beta}{\beta - 2(1 + c)}$ for $c < (\beta - 2)/2$ and diverges
+        to $+\infty$ for $c \ge (\beta - 2)/2$.
+      \item \emph{Saddle-decoupled transition:}
+        For every $b \in [0, b_*(\beta))$,
+        $\mathcal{S}_{\mathrm{dec}}(\beta, b, L) \to 0$ as $L \to \infty$,
+        whereas for every $b \in (b_*(\beta), 1)$,
+        $\mathcal{S}_{\mathrm{dec}}(\beta, b, L) \to +\infty$ as $L \to \infty$.
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:regimes} summarizes the resulting RH-only structural landscape
+of $J_{-k}(T)$ across all four main theorems, and Table~\ref{tab:flint} lists
+the independent 65- and 95-digit FLINT/Arb numerical enclosures certified by
+\code{scripts/verify_flint.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of RH-only structural regimes for $J_{-k}(T)$ (Theorems~\ref{thm:main1}--\ref{thm:main4}).
+Rows 1--5 record proved RH-only bulk upper bounds for nontrivial zeros of $\zeta(s)$ (with no global spacing or simplicity assumptions);
+Rows 6--7 record the no-$B_2$ phase-plane benchmark and Tail-1 model obstructions.}
+\label{tab:regimes}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime / Subset & Proved Bulk Bound / Benchmark & $k = 1$ Scaling & Matching Sharpness / Barrier \\
+\midrule
+$\BL(C_0, C_1)$ fixed $C_1$ & $C_0^k K_{\mathrm{Har}}\,T L_T^{(k-1)^2}$ & $O_{C_0, C_1}(T)$ & Thm.~\ref{thm:main1}(1) (Gonek--Hejhal) \\
+$\BW(M_0, C_0, C_H/L_2)$ & $C_0^k K_{\mathrm{W}}\,T L_T^{(k-1)^2}$ & $O_{M_0, C_0, C_H}(T)$ & Embeds in $\BL$ (Thm.~\ref{thm:main1}(2)) \\
+$\BL(C_0, C_1)$ growing $C_1$ & $C_0^k e^{A_{\mathrm{Har}} C_1^{2k}(\log C_1)^8} T L_T^{(k-1)^2}$ & $e^{O(C_1^2(\log C_1)^8)} T$ & Spread clump $\ge c C_1^2\log C_1$ (Thm.~\ref{thm:main2}(1)) \\
+$\BWh(C_0, C_1^{\mathrm{base}}, B_*)$ & $K_0 C_0^k B_*^{-k^2} e^{2k(C_1^{\mathrm{base}}+\pi)B_*} T L_T^{(k-1)^2}$ & $e^{O(B_*)} T$ & Linear $B_*$; GUE kill (Thm.~\ref{thm:main2}(2--3)) \\
+$B_2(C_0)$ alone ($k \le 1$) & $K_{\mathrm{eff}} T \exp(A_0 L_T / L_2^2)$ & $T^{1 + o(1)}$ ($\Theta_{B_2} = 0$) & Spread clump seals $O(T)$ (Thm.~\ref{thm:main3}(1,3)) \\
+No-$B_2$ fixed gap $\delta_0$ & Phase-plane exp.\ $\Theta(k, 0, 1)$ & Lower bd.\ $\Theta = \frac{1}{2}$ & Symmetric clump (Thm.~\ref{thm:main3}(2)) \\
+Tail~1 ($\mathcal{T}_1(C_0)$) & Open under RH alone & $\beta > 2$ + decoup. & Near-double, surgical, $r_c^{\mathrm{GC}} = 0$ (Thm.~\ref{thm:main4}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Multi-Scale Bulk Closure, Shrinking Windows, and the Two-Tail Split}
+
+\subsection*{Proof Strategy Roadmap}
+We first connect $\lvert\zeta'(\rho_0)\rvert^{-2k}$ to the horizontally shifted
+value $\lvert\zeta(\frac{1}{2} + \alpha_0 + i\gamma_0)\rvert^{-2k}$ via the
+Hadamard product modulus ratio $\lvert\xi(s_0)/\xi'(\rho_0)\rvert$, isolating
+the local repulsion product $\mathcal{C}_{\mathrm{loc}}(T; \rho_0)$. We then shift horizontally from
+$\alpha_0$ to $(1 + b)\alpha_0$ at prime cutoff $x = T^\beta$, turning the
+shifted Hadamard log-ratio $H(T, b; \rho_0)$ into a linear-in-$b$ error
+controlled on $\BWh$ (and in particular on $\BL$). Developing a reusable
+four-regime general-$(k, \lambda, C_2, M_w, \beta_K, r, \varepsilon)$ Harper
+iteration~\cite{Soundararajan2009,Harper2013,BuiFloreaMilinovich2024} that
+drops the subset indicator $\mathbf{1}_{\BWh} \le 1$ into the discrete RH
+Landau--Gonek mean value theorem closes $J_{-k}(T; \BL)$ for all $k > 0$.
+Finally, an RH short-interval zero count of Carneiro--Chandee--Milinovich
+type~\cite{CarneiroChandeeMilinovich2013} and Stieltjes integration by parts
+embed $\BW$ into $\BL$.
+
+\medskip\noindent\textbf{Design Rationale: Why $B_2(C_0)$ Alone Fails $O(T)$ at $k = 1$.}
+A natural first attempt to prove $J_{-1} \ll T$ under RH is to excise only the
+local repulsion tail $\{\mathcal{C}_{\mathrm{loc}}(T; \rho) > C_0\}$ and try to bound
+$J_{-1}(T; B_2(C_0))$ directly via a horizontal shift to $\frac{1}{2} + \alpha_0 + i\gamma$.
+At $k = \frac{1}{2}$, this succeeds immediately because the companion
+micro-window moment~\cite{Sun2026MicroWindow} bounds
+$\mathcal{M}_{-1/2}^{\mathrm{hor}}(T; \alpha_0) \ll T L_T^{5/4}$ on all zeros.
+At $k = 1$, however, moving $M$ zeros symmetrically to unfolded positions
+$\pm\sqrt{M}(1 + (j + 1)/M)$ keeps $C_*(1; M) \le e$ inside $B_2(e)$ while
+creating an $O(\sqrt{M})$ logarithmic shift excess at scale $b \asymp \sqrt{M}$,
+driving $\lvert\zeta'(\rho)\rvert^{-2}$ super-polylogarithmically above $T$
+(Theorem~\ref{thm:main2}(1)). To feed a shifted prime-sum majorant at variable
+scale $x = T^\beta$ with $b = \lambda/(2\pi\beta)$, the shift contribution
+$H(T, b; \rho)$ must grow at most linearly in $b$ across
+$b \in [1, b_{\max}]$; this balancing requirement uniquely forces the
+definition of the multi-scale linear-shift bulk $\BL(C_0, C_1)$.
+
+\begin{proposition}[All-$k$ multi-scale bulk closure on $\BL$]\label{prop:bulk-closure}
+Assume RH. For all $k \ge \frac{1}{2}$ (indeed for all $k > 0$), $C_0 \ge 1$,
+and $C_1 \ge 0$, there exist $K_{\mathrm{Har}}, K_1 > 0$ and
+$T_0, T_1 \ge 1000$ such that for all $T \ge T_0$,
+\[
+  \mathcal{M}_{-k}^{\mathrm{hor}}(T; \alpha_0, \BL(C_0, C_1))
+    \le K_{\mathrm{Har}}\,T L_T^{1 + k^2},
+  \qquad
+  J_{-k}(T; \BL(C_0, C_1))
+    \le C_0^k K_{\mathrm{Har}}\,T L_T^{(k - 1)^2},
+\]
+and for all $T \ge T_1$, $J_{-1}(T; \BL(C_0, C_1)) \le C_0 K_1 T$.
+\end{proposition}
+
+\begin{proof}
+We establish the bound via a general multi-parameter discrete Harper engine on
+the bulk $\BWh(T; C_0, C_1^{\mathrm{base}}, B_*)$, which reduces to
+$\BL(C_0, C_1)$ when $B_* = 1$ and $C_1^{\mathrm{base}} = C_1$, and will
+also be invoked directly in Propositions~\ref{prop:poly-tail2}
+and~\ref{prop:whitney-wall}.
+
+\emph{Step 1: Hadamard modulus ratio.}
+Let $\rho_0 = \frac{1}{2} + i\gamma_0 \in B_2(T; C_0)$ with
+$\gamma_0 \in (T, 2T]$, and set $s_0 := \frac{1}{2} + \alpha_0 + i\gamma_0$.
+Because $\rho_0$ is simple, we compare the Hadamard product
+$\xi(s) = e^{A + Bs}\prod_\rho (1 - s/\rho)e^{s/\rho}$ at $s_0$ against
+$\xi'(\rho_0) = \lim_{s \to \rho_0}\xi(s)/(s - \rho_0)$. Under RH, the
+exact Hadamard identity $B = -\sum_\rho m(\rho)\,\mathrm{Re}(1/\rho)$ forces
+$e^{B\alpha_0}\prod_\rho \lvert e^{\alpha_0/\rho}\rvert^{m(\rho)} = 1$
+identically (equivalently, in the symmetrically paired product
+$\xi(s) = \xi(0)\prod_\rho (1 - s/\rho)$ no exponential factor appears), giving
+\[
+  \left\lvert \frac{\xi(s_0)}{\xi'(\rho_0)} \right\rvert
+    = \alpha_0 \prod_{\rho \neq \rho_0}
+      \left\lvert 1 + \frac{\alpha_0}{\rho_0 - \rho} \right\rvert^{m(\rho)}
+    = \alpha_0 \prod_{\rho \neq \rho_0}
+      \bigl(1 + u(\gamma_0, \gamma)^{-2}\bigr)^{m(\rho)/2}
+    = \alpha_0\,\mathcal{C}_{\mathrm{loc}}(T; \rho_0)^{1/2},
+\]
+since $\rho_0 - \rho = i(\gamma_0 - \gamma)$ is purely imaginary under RH.
+Meanwhile, Stirling's formula combined with the factor $\pi^{-\alpha_0/2}$ yields
+\[
+  \Bigl\lvert\frac{\Gamma(s_0/2)}{\Gamma(\rho_0/2)}\Bigr\rvert\,\pi^{-\alpha_0/2}
+  = \Bigl(\frac{T}{2\pi}\Bigr)^{\alpha_0/2}\bigl(1 + O(L_T^{-1})\bigr)
+  = e^{\pi}\bigl(1 + O(L_T^{-1})\bigr).
+\]
+Rearranging and raising to the power $-2k$ gives, for all $T \ge T_0$,
+\begin{equation}\label{eq:hadamard-star}
+  \lvert\zeta'(\rho_0)\rvert^{-2k}
+  \;\le\; \bigl(2\pi e^{1 - \pi}\bigr)^{2k}\,L_T^{-2k}\,\mathcal{C}_{\mathrm{loc}}(T; \rho_0)^k\,
+    \bigl\lvert\zeta\!\bigl(\tfrac{1}{2} + \alpha_0 + i\gamma_0\bigr)\bigr\rvert^{-2k}.
+\end{equation}
+Since $\mathcal{C}_{\mathrm{loc}}(T; \rho_0) \le C_0$ and $m(\rho_0) = 1$ on $B_2(T; C_0)$, summing
+\eqref{eq:hadamard-star} over any $S \subseteq B_2(T; C_0)$ gives
+$J_{-k}(T; S) \le (2\pi e^{1 - \pi})^{2k} C_0^k L_T^{-2k}\mathcal{M}_{-k}^{\mathrm{hor}}(T; \alpha_0, S)$.
+
+\emph{Step 2: General-$\lambda$ shifted prime-sum majorant.}
+Fix $\lambda \in (0, 1]$, $B_* \ge 1$, a zero $\rho_0$ lying in
+$\BWh(T; C_0, C_1^{\mathrm{base}}, B_*)$, and a prime cutoff
+$x = T^\beta$ ($\beta \in (0, 1]$, $x \ge 2$) such that
+$b := \lambda/(2\pi\beta) \in [B_*, b_{\max}]$ and
+$\delta_1 := (1 + b)\alpha_0 \le \frac{3}{2}$. Comparing the Hadamard modulus
+of $\xi$ at $s_1 := \frac{1}{2} + \delta_1 + i\gamma_0$ versus $s_0$ gives
+\[
+  -\log\lvert\zeta(s_0)\rvert
+  \;\le\; -\log\lvert\zeta(s_1)\rvert + H(T, b; \rho_0) + O(1).
+\]
+Set
+\[
+  \lambda_1 \;:=\; \delta_1 \log x
+  \;=\; (1 + b)\alpha_0\beta\log T
+  \;=\; (\lambda + 2\pi\beta)\frac{\log T}{L_T}.
+\]
+Because $\log T > L_T$ and $\beta > 0$, we have $\lambda_1 > \lambda$, so the
+decreasing function $Z(\lambda) := -\log(1 - e^{-\lambda})$ satisfies
+$Z(\lambda_1) \le Z(\lambda)$. Applying the uniform Carneiro--Chandee /
+Bui--Florea--Heycock majorant~\cite{CarneiroChandee2011,BuiFloreaHeycock2026}
+at $s_1$ with parameter $\lambda_1$, separating the prime sum $P_x^{(\lambda_1)}$
+and prime-square sum $Q_{x, 2}^{(\lambda_1)}$ from higher prime powers $p^r$
+($r \ge 3$, bounded by $6 Z(\lambda) + O(1)$), and using
+$H(T, b; \rho_0) \le C_1^{\mathrm{base}} b = \frac{C_1^{\mathrm{base}}\lambda}{2\pi\beta}$
+on $\BWh$ yields
+\begin{equation}\label{eq:bfh-gen-lam}
+  -\log\lvert\zeta(s_0)\rvert
+    \;\le\; \mathrm{Re}\,P_x^{(\lambda_1)}(\gamma_0)
+      + \mathrm{Re}\,Q_{x, 2}^{(\lambda_1)}(\gamma_0)
+      + \frac{C_2(\lambda; C_1^{\mathrm{base}})}{\beta}
+      + 6 Z(\lambda) + C_P,
+\end{equation}
+where $P_x^{(\lambda_1)}(t) := -\sum_{p \le x} w_{\lambda_1}(\frac{\log p}{\log x}) p^{-1/2 - it}$,
+$Q_{x, 2}^{(\lambda_1)}(t) := -\frac{1}{2}\sum_{p \le \sqrt{x}} w_{\lambda_1}(\frac{2\log p}{\log x}) p^{-1 - 2it}$,
+and $C_P > 0$ is an absolute constant.
+
+\emph{Step 3: Four-regime discrete Harper iteration (for all $k > 0$).}
+Fix $C_2^{\mathrm{grid}} \ge \max(1, C_2(\lambda; C_1^{\mathrm{base}}))$ and
+choose $r \in (1, 2]$, $\varepsilon \in (0, \frac{1}{4}]$,
+$A_{\mathrm{step}} \ge 1$, $M_w \ge 1$, $S_{\mathrm{var}} \ge 0$, and
+$\beta_{\mathrm{hi}} \in (0, 1]$ satisfying:
+\begin{itemize}
+  \item $\lvert w_{\lambda_{\mathrm{eff}}}(u)\rvert \le M_w$ and
+    $\sum_{p \le x} w_{\lambda_{\mathrm{eff}}}(\frac{\log p}{\log x})^2/p \le \log\log x + S_{\mathrm{var}}$
+    uniformly for all $\lambda_{\mathrm{eff}} \ge \lambda$, $u \in (0, 1]$, and $x \ge 2$;
+  \item $\beta_{\mathrm{hi}} \le \min\bigl(\frac{\varepsilon}{16},\, \frac{(r - 1)^2}{4},\, \frac{1}{4 k M_w}\bigr)$;
+  \item the step-amplitude and Dirichlet-length coupling inequalities hold:
+    \begin{equation}\label{eq:harper-coupling}
+      \frac{2 M_w^2 (r - 1)}{A_{\mathrm{step}}^2}
+        \;\le\; \exp\!\left(-\frac{2(k C_2^{\mathrm{grid}} r + 2)}{1 - 2\varepsilon}\right),
+      \qquad
+      \frac{96(2k + 1) A_{\mathrm{step}}}{r - 1}\sqrt{\beta_{\mathrm{hi}}}
+        \;\le\; \frac{\varepsilon}{8}.
+    \end{equation}
+\end{itemize}
+For any terminal cutoff $\beta_K \in [L_2^2 / L_T,\, \beta_{\mathrm{hi}}]$ and
+$B_* \ge 1$ satisfying $B_* \le \lambda/(2\pi\beta_K)$, set
+$c_\beta := \exp(-(32 k C_2^{\mathrm{grid}} + 16))$. If
+$\beta_K \le c_\beta / L_2^2$, take $J := 0$ and $\beta_0 := \beta_K$ (so no
+dyadic shells $j \ge 1$ appear and only the base block applies); otherwise form
+the decreasing geometric grid $\beta_K = \beta_J > \dots > \beta_0$ with
+$\beta_j = r\beta_{j - 1}$ down to the unique base cutoff
+$\beta_0 \in (c_\beta / (r L_2^2),\, c_\beta / L_2^2]$. In both cases, for
+$T \ge T_0$ independent of $(B_*, \beta_K)$, we have $\beta_0 \ge L_2^2 / L_T$,
+so $\log x_0 = \beta_0\log T \ge L_2^2$ and
+$b_j := \lambda/(2\pi\beta_j) \in [B_*, b_{\max}]$ on every $0 \le j \le J$.
+Write $G_0(\gamma)$ for the complex prime sum on the base block $p \le x_0$,
+$G_j(\gamma)$ ($1 \le j \le J$) for the complex prime sum on shell
+$(x_{j-1}, x_j]$ ($x_j := T^{\beta_j}$), and $Q_j(\gamma)$ for the
+prime-square shell sum. Define the block amplitude thresholds and holomorphic
+truncation degrees
+\[
+  V_0 \;:=\; 2 M_w \beta_0^{-3/4},
+  \qquad
+  V_j \;:=\; A_{\mathrm{step}} \beta_j^{-1/2} \quad (1 \le j \le J),
+  \qquad
+  R_j \;:=\; \lceil 20(k + 1) V_j \rceil + 2,
+\]
+and let $E_R(z) := \sum_{m = 0}^{R} z^m / m!$ denote the truncated complex
+exponential (so $\exp(2k\,\mathrm{Re}\,z) \le (1 + 4 e^{-R})\lvert E_R(k z)\rvert^2$
+whenever $\lvert k z\rvert \le R/20$ and $R \ge 2$).
+
+Partition $\rho_0 \in \BWh(T; C_0, C_1^{\mathrm{base}}, B_*)$ into four
+exhaustive regimes:
+\begin{enumerate}
+  \item[(i)] \emph{Good event $\mathcal{G}$:} $\lvert G_j(\gamma_0)\rvert \le V_j$
+    for all $0 \le j \le J$ and the total prime-square tail above $p_0(k)$
+    satisfies $\lvert Q_{> p_0}(\gamma_0)\rvert \le 1$. Applying
+    \eqref{eq:bfh-gen-lam} at $\beta = \beta_K$ and majorizing
+    $\exp(2k\,\mathrm{Re}\,G_j) \le (1 + 4 e^{-R_j})\lvert E_{R_j}(k G_j(\gamma_0))\rvert^2$
+    (whose product $\prod_{j = 0}^{J}(1 + 4 e^{-R_j}) = O(1)$ is uniformly
+    bounded since $R_j$ grows geometrically as $j$ decreases),
+    we have $\lvert k G_j\rvert \le k V_j \le R_j / 20$ identically for all
+    $k > 0$. By the second inequality of \eqref{eq:harper-coupling} together
+    with $\beta_0 R_0 \ll (k + 1) M_w \beta_0^{1/4} \to 0$ (since
+    $\beta_0 \le c_\beta / L_2^2$), the total product exponent satisfies
+    \[
+      \sum_{j = 0}^{J} \beta_j R_j
+        \;\le\; \beta_0 R_0 + O\!\left(\frac{(k + 1) A_{\mathrm{step}}}{r - 1}\sqrt{\beta_K}\right)
+        \;\le\; \frac{\varepsilon}{4}
+        \;\le\; \frac{1}{16},
+    \]
+    so $\prod_{j = 0}^{J} E_{R_j}(k G_j(\gamma_0))$ is a Dirichlet polynomial of
+    length at most $T^{\varepsilon/4} \le T / L_T^4$. Dropping
+    $\mathbf{1}_{\BWh} \le 1$ and evaluating its discrete $L^2$ norm via the RH
+    Landau--Gonek mean value theorem~\cite{Gonek1993,BuiFloreaMilinovich2024}
+    (using $\log x_K = \beta_K\log T \le 2\beta_K L_T$ for $T \ge 1000$) yields
+    \[
+      \sum_{\rho_0 \in \mathcal{G}} \lvert\zeta(s_0)\rvert^{-2k}
+        \;\ll_k\; T L_T\,(2\beta_K L_T)^{k^2}
+          \exp\!\Bigl(k^2 S_{\mathrm{var}}
+            + \frac{2k C_2(\lambda; C_1^{\mathrm{base}})}{\beta_K}
+            + 12 k Z(\lambda) + 2k C_P\Bigr).
+    \]
+  \item[(ii)] \emph{First shell failure $\mathcal{B}_j$ ($1 \le j \le J$):}
+    $\lvert G_i\rvert \le V_i$ for $0 \le i < j$ but $\lvert G_j\rvert > V_j$.
+    Applying \eqref{eq:bfh-gen-lam} at $\beta = \beta_{j-1}$ (where
+    $b_{j-1} = r b_j \in [B_*, b_{\max}]$), keeping the squared holomorphic
+    product $\bigl\lvert\prod_{i < j} E_{R_i}(k G_i)\bigr\rvert^2$ (whose
+    underlying Dirichlet polynomial has length $\le T^{\varepsilon/4}$), and
+    multiplying by $\lvert G_j / V_j\rvert^{2 q_j}$ with Markov order
+    $q_j := \lfloor(1 - \varepsilon)/\beta_j\rfloor$ yields a single squared
+    Dirichlet polynomial $\bigl\lvert\bigl(\prod_{i < j} E_{R_i}(k G_i)\bigr) G_j^{q_j}\bigr\rvert^2$
+    of length $\le T^{\varepsilon/4} x_j^{q_j} \le T^{1 - 3\varepsilon/4} \le T / L_T^4$.
+    Because $\beta_j \le \beta_{\mathrm{hi}} \le \varepsilon / 16$, we have
+    $q_j > (1 - \varepsilon)/\beta_j - 1 \ge (1 - 2\varepsilon)/\beta_j$
+    (hence $1/\beta_j \le q_j / (1 - 2\varepsilon)$) while
+    $q_j \beta_j \le 1 - \varepsilon < 1$. Dropping $\mathbf{1}_{\BWh} \le 1$
+    into discrete Landau--Gonek and using the shell variance bound
+    $\sigma_j^2 := \sum_{x_{j-1} < p \le x_j} w_{\lambda_1}^2 / p \le M_w^2(\log r + O(1/\log x_0)) \le 2 M_w^2(r - 1)$
+    produces an extra factor over Regime~(i) bounded by
+    \[
+      \exp\!\left(\frac{2k C_2^{\mathrm{grid}} r}{\beta_j}\right)
+      \left(\frac{q_j \sigma_j^2}{V_j^2}\right)^{q_j}
+      \;\le\;
+      \left(\exp\!\left(\frac{2k C_2^{\mathrm{grid}} r}{1 - 2\varepsilon}\right)
+        \cdot \frac{2 M_w^2 (r - 1)}{A_{\mathrm{step}}^2}\right)^{q_j}
+      \;\le\; e^{-4 q_j / (1 - 2\varepsilon)},
+    \]
+    by the first inequality of \eqref{eq:harper-coupling} (since
+    $q_j \beta_j \le 1$ cancels $\beta_j^{-1}$ in $V_j^2 = A_{\mathrm{step}}^2/\beta_j$).
+    Because $q_j \ge \frac{1}{2\beta_j}$ grows geometrically as $j$ decreases,
+    summing over $1 \le j \le J$ is absorbed into the Regime~(i) bound.
+  \item[(iii)] \emph{Prime-square shell failures and base-block / extreme-tail regimes (Regimes~3--4):}
+    On shells with $\lvert Q_j\rvert > 1$ starting above a $k$-dependent prime
+    cutoff $p_0(k)$, the prime-square variance $\sum_{p > p_0} p^{-2} \ll p_0^{-1}$
+    is summably small, so Chebyshev's inequality and discrete Landau--Gonek
+    absorb Regime~3 with an explicit factor $\exp(2k(p_0(k) + 80))$. For the
+    base-block failure $\lvert G_0\rvert > V_0$ (including the $J = 0$ case
+    $\beta_0 = \beta_K \le c_\beta / L_2^2$), split into the moderate-$W$
+    event $-\log\lvert\zeta(s_0)\rvert \le 4 C_2^{\mathrm{grid}}/\beta_0$ and
+    the large-$W$ event $-\log\lvert\zeta(s_0)\rvert > 4 C_2^{\mathrm{grid}}/\beta_0$.
+    On the moderate-$W$ event, the base variance satisfies
+    $\sigma_0^2 \ll M_w^2 L_2$, so at order $q_0 := \lfloor(1 - \varepsilon)/\beta_0\rfloor$
+    we have
+    \[
+      \frac{q_0 \sigma_0^2}{V_0^2}
+        \;\ll\; \frac{\beta_0^{-1} M_w^2 L_2}{4 M_w^2 \beta_0^{-3/2}}
+        \;\ll\; \beta_0^{1/2} L_2
+        \;\le\; \sqrt{c_\beta}
+        \;=\; e^{-(16 k C_2^{\mathrm{grid}} + 8)},
+    \]
+    whose $q_0$-th power overwhelms $\exp(8k C_2^{\mathrm{grid}}/\beta_0)$ with
+    exponential margin. On the large-$W$ event, slicing
+    $-\log\lvert\zeta(s_0)\rvert \in [n, n + 1]$ up to the $\BWh$ ceiling
+    $O(C_2^{\mathrm{grid}} L_T / (\lambda L_2))$ and applying \eqref{eq:bfh-gen-lam}
+    at dynamic cutoff $\beta_n \asymp C_2^{\mathrm{grid}} / n$ (down to
+    $\beta_{\min} = \lambda/(2\pi b_{\max})$) with Markov order
+    $q_n \asymp 1/\beta_n$ defeats every slice geometrically into Regime~(i).
+\end{enumerate}
+Summing Regimes~(i)--(iii) yields the reusable $T_0$-uniform master estimate:
+there exists $T_0 \ge 1000$ (depending on
+$(k, C_2^{\mathrm{grid}}, r, \varepsilon, A_{\mathrm{step}}, M_w, \lambda, S_{\mathrm{var}}, \beta_{\mathrm{hi}})$
+and strictly independent of $B_*$ and $\beta_K$) such that for all $T \ge T_0$,
+all $B_* \ge 1$, and all $\beta_K \in [L_2^2 / L_T,\, \beta_{\mathrm{hi}}]$
+with $B_* \le \lambda/(2\pi\beta_K)$,
+\begin{equation}\label{eq:gen-harper-master}
+\begin{split}
+  \mathcal{M}_{-k}^{\mathrm{hor}}\bigl(T; \alpha_0, \BWh(C_0, C_1^{\mathrm{base}}, B_*)\bigr)
+    \;\le\;& K_{\mathrm{bfm}}\,T L_T\,(2\beta_K L_T)^{k^2} \\
+      &\times \exp\!\Bigl(k^2 S_{\mathrm{var}}
+        + \frac{2k C_2(\lambda; C_1^{\mathrm{base}})}{\beta_K}
+        + 12 k Z(\lambda)\Bigr),
+\end{split}
+\end{equation}
+where $K_{\mathrm{bfm}} > 0$ depends only on $k$ (and absolute constants).
+
+\emph{Step 4: Specialization to $\BL(C_0, C_1)$ at fixed $C_1$.}
+Take $B_* = 1$, $C_1^{\mathrm{base}} = C_1$,
+$\lambda = \lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}} \in (0, 1]$,
+$C_2^{\mathrm{grid}} := \max(1, C_2(\lambda_{\mathrm{unit}}; C_1))$, $r = 2$,
+$\varepsilon = \frac{1}{4}$, $M_w = 1$ (since $0 \le w_{\lambda_{\mathrm{eff}}}(u) \le 1$
+for $\lambda_{\mathrm{eff}} \ge \lambda_{\mathrm{unit}}$), and $S_{\mathrm{var}} = 64$.
+Choosing $A_{\mathrm{step}} := \sqrt{2}\exp(2(2k C_2^{\mathrm{grid}} + 2))$
+satisfies the first inequality of \eqref{eq:harper-coupling} with equality, and
+fixing $\beta_K = \beta_{\mathrm{hi}}(k, C_1) > 0$ small enough to satisfy the
+second inequality of \eqref{eq:harper-coupling} and
+$\beta_{\mathrm{hi}} \le \min(\frac{1}{64}, \frac{\lambda_{\mathrm{unit}}}{2\pi}, \frac{1}{4k})$
+ensures $L_2^2/L_T \le \beta_K$ for all $T \ge T_1(k, C_1)$. Substituting into
+\eqref{eq:gen-harper-master} and \eqref{eq:hadamard-star} gives
+$\mathcal{M}_{-k}^{\mathrm{hor}}(T; \alpha_0, \BL) \le K_{\mathrm{Har}} T L_T^{1 + k^2}$
+and $J_{-k}(T; \BL) \le C_0^k K_{\mathrm{Har}} T L_T^{(k - 1)^2}$ (and $O(T)$
+at $k = 1$).
+\end{proof}
+
+\begin{proposition}[RH short-interval zero count and shrinking-window embedding $\BW \subseteq \BL$]\label{prop:window-embed}
+Assume RH. There exist $T_0 \ge 1000$ and $C_{\mathrm{CCM}} > 0$ such that for
+all $T \ge T_0$, $t \in [T/2, 3T]$, and $h \in [0, 1]$,
+\begin{equation}\label{eq:ccm-short}
+  \left\lvert N(t, t + h] - \frac{h}{2\pi} L_T \right\rvert
+    \;\le\; C_{\mathrm{CCM}}\,\frac{L_T}{L_2}.
+\end{equation}
+Consequently, for any $M_0 \ge 1$ and $C_H > 0$, there exist
+$T_{\mathrm{W}} \ge 1000$ and $C_1' > 0$ such that for all
+$T \ge T_{\mathrm{W}}$ and $C_0' \in \R$, every zero
+$\rho_0 \in \BW(T; M_0, C_0', C_H/L_2)$ with $T < \gamma_0 \le 2T$ satisfies
+$\rho_0 \in \BL(T; C_0', C_1')$. Hence, for $k \ge \frac{1}{2}$ and
+$C_0 \ge 1$, there exist $K_{\mathrm{W}} > 0$ and $T_{\mathrm{W},0} \ge 1000$
+such that
+\[
+  J_{-k}\bigl(T; \BW(M_0, C_0, C_H/L_2)\bigr)
+    \;\le\; C_0^k K_{\mathrm{W}}\,T L_T^{(k - 1)^2}
+  \qquad (T \ge T_{\mathrm{W},0}).
+\]
+\end{proposition}
+
+\begin{proof}
+The short-interval estimate \eqref{eq:ccm-short} follows from the RH
+Beurling--Selberg bound for $S(t)$ of Carneiro, Chandee, and
+Milinovich~\cite{CarneiroChandeeMilinovich2013}, formalized directly from
+Mathlib via bandlimited majorant/minorant kernels and Weil's explicit formula.
+Now let $\rho_0 = \frac{1}{2} + i\gamma_0 \in \BW(T; M_0, C_0', C_H/L_2)$ with
+$T < \gamma_0 \le 2T$, and fix $b \in [1, b_{\max}]$. Write the even shift
+kernel as $\varphi_b(u) := \frac{1}{2}\log\frac{(1 + b)^2 + u^2}{1 + u^2}$,
+whose integral over $\R$ is $\int_{-\infty}^{\infty} \varphi_b(u)\dd u = \pi b$.
+Set the unfolded window radius
+$R := (C_H / L_2)/\alpha_0 = \frac{C_H}{2\pi} L_T / L_2 = C_H b_{\max}$
+(taking $T_{\mathrm{W}}$ large enough that $C_H / L_2 \le 1$, so
+$R \le L_T/(2\pi)$). Split the sum in $H(T, b; \rho_0)$ into three regions:
+\begin{itemize}
+  \item \emph{Inner window $\lvert u\rvert \le R$:} Taking $T_{\mathrm{W}}$
+    large enough that $2 R \ge 1$, cover $[-R, R]$ by unit unfolded intervals
+    lying entirely inside $[-R, R]$ (allowing overlap at the ends with
+    $[-R, -R + 1]$ and $[R - 1, R]$). On every such unit interval, the local
+    density condition gives at most $M_0$ zeros. Since $\varphi_b(u)$ is
+    decreasing in $\lvert u\rvert$ and $\varphi_b(0) = \log(1 + b) \le b$,
+    summing over the cover (with the two end intervals each contributing at
+    most $M_0\varphi_b(0) \le M_0 b$) yields at most
+    $M_0 \int_{-\infty}^\infty \varphi_b(u)\dd u + O(M_0 b) = O(M_0 b)$.
+  \item \emph{Outer window $R < \lvert u\rvert \le L_T/(2\pi)$ (i.e.\ $C_H/L_2 < \lvert\gamma - \gamma_0\rvert \le 1$):}
+    Integrating $\varphi_b(u)$ by parts on $[R, L_T/(2\pi)]$ (and symmetrically
+    on $[-L_T/(2\pi), -R]$) against $N(\gamma_0, \gamma_0 + y] = \frac{y}{2\pi} L_T + E(y)$
+    splits into the main term
+    $2\int_R^{L_T/(2\pi)} \varphi_b(u)\dd u \le \int_{-\infty}^\infty \varphi_b(u)\dd u = \pi b$
+    (which is cancelled by $-\pi b$ in $H(T, b; \rho_0)$) plus the remainder
+    (where $\lvert E(y)\rvert \le C_{\mathrm{CCM}} L_T / L_2$ uniformly for
+    $0 \le y \le 1$ by \eqref{eq:ccm-short}), bounded by
+    \begin{align*}
+      \bigl(\lvert E(R\alpha_0)\rvert + \lvert E(1)\rvert\bigr)\varphi_b(R)
+      + \int_R^{L_T/(2\pi)} \lvert E(u\alpha_0)\rvert\,\lvert\varphi_b'(u)\rvert\dd u
+        &\;\ll\; \frac{L_T}{L_2}\,\varphi_b(R)
+        \;\ll\; \frac{L_T}{L_2}\cdot\frac{b^2}{R^2} \\
+        &\;\ll\; \frac{b}{C_H^2}\cdot\frac{b}{b_{\max}}
+        \;\le\; \frac{b}{C_H^2},
+    \end{align*}
+    because $\int_R^\infty \lvert\varphi_b'(u)\rvert\dd u = \varphi_b(R)$ and
+    $b \le b_{\max} = R / C_H$.
+  \item \emph{Far tail $\lvert\gamma - \gamma_0\rvert > 1$ (including all $\gamma < 0$):}
+    Dyadic Riemann--von Mangoldt shells $\lvert\gamma - \gamma_0\rvert \in [2^m, 2^{m+1}]$
+    contribute $O(b^2 / L_T) = O(b / L_2)$ since $b \le b_{\max} = O(L_T/L_2)$.
+\end{itemize}
+Combining the three regions yields $H(T, b; \rho_0)/b \le C_1'(M_0, C_H)$
+uniformly on $[1, b_{\max}]$, so $\rho_0 \in \BL(T; C_0', C_1')$. Monotonicity
+of $J_{-k}(T; \cdot)$ on zeros in $(T, 2T]$ and Proposition~\ref{prop:bulk-closure}
+complete the proof.
+\end{proof}
+
+\begin{lemma}[Exact two-tail decomposition]\label{lem:two-tail}
+For all $T > e^e$ and $k', C_0', C_1' \in \R$,
+\[
+  J_{-k'}(T) \;=\; J_{-k'}\bigl(T; \BL(C_0', C_1')\bigr)
+    + J_{-k'}\bigl(T; \mathcal{T}_1(C_0')\bigr)
+    + J_{-k'}\bigl(T; \mathcal{T}_2(C_0', C_1')\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Every nontrivial zero $\rho$ lies in exactly one of the three pairwise disjoint
+sets $\mathcal{T}_1(C_0') = B_2(C_0')^c$,
+$\BL(C_0', C_1') = \{\rho \in B_2(C_0') : \forall b \in [1, b_{\max}],\, H(T, b; \rho)/b \le C_1'\}$,
+and $\mathcal{T}_2(C_0', C_1') = \{\rho \in B_2(C_0') : \exists b \in [1, b_{\max}],\, H(T, b; \rho)/b > C_1'\}$.
+Summing over the finite set of nontrivial zeros in $(T, 2T]$ yields the exact
+identity.
+\end{proof}
+
+\section{Optimal-\texorpdfstring{$\lambda$}{Lambda} Tail-2 Compression via Exact \texorpdfstring{${}_2F_1$}{2F1} Weights and Finite \texorpdfstring{$L^1$}{L1}-Variance}\label{sec:optlam-ref}
+
+\subsection*{Proof Strategy Roadmap}
+To determine how rapidly the bulk constant grows as $C_1 \to \infty$
+(controlling dyadic decompositions of Tail~2), we free the Beurling--Selberg
+parameter $\lambda > 0$ in \eqref{eq:bfh-gen-lam} from the golden-ratio value
+$\lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}}$. We first minimize $C_2(\lambda; C_1)$
+analytically, obtaining logarithmic compression
+$C_2^*(C_1) = \log(e C_1 / (2\pi)) + O(C_1^{-1})$ at
+$\lambda_*(C_1) = \log(1 + 2\pi / C_1)$. Next, because $\lambda_* \to 0^+$ causes
+$\max_{[0, 1]} w_{\lambda_*}$ to blow up like $\frac{1}{2}\log(1/\lambda_*)$, we
+derive an exact ${}_2F_1$ representation of $w_\lambda(u)$ and prove an explicit
+bound on the $L^1$-variance excess integral $I(\lambda)$. Feeding this refined
+variance into the general-$(k, \lambda, C_2)$ Harper engine \eqref{eq:gen-harper-master}
+compresses the Tail-2 constant from double-exponential to polynomial in $C_1$.
+
+\medskip\noindent\textbf{Design Rationale: Why Fixed $\lambda_{\mathrm{unit}}$ Hits a Double-Exponential Wall and What Forces $\lambda_*(C_1)$.}
+At fixed $\lambda = \lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}}$, the prime-sum shift
+constant $C_2^{\mathrm{L}}(C_1) := C_2(\lambda_{\mathrm{unit}}; C_1) = (1 + C_1/\pi)\log\varphi_{\mathrm{g}}$
+grows linearly in $C_1$. Because Harper's iteration places $C_2^{\mathrm{L}}$
+in the exponent of the shell-cutoff threshold $e^{2k C_2^{\mathrm{L}}}$ and
+then multiplies by $C_2^{\mathrm{L}}/\beta_K$, a linear $C_2^{\mathrm{L}}$
+forces a double-exponential Tail-2 wall
+$\log K_{\mathrm{Har}}(C_1) \ge 2 C_2^{\mathrm{L}} e^{2 C_2^{\mathrm{L}}}$,
+which restricts $C_1 = o(L_4)$ for $T L_2^{o(1)}$ bounds.
+To break this wall, one must balance the linear shift cost $\frac{C_1}{2\pi}\lambda$
+against the pole $-\log(1 - e^{-\lambda})$ as $\lambda \to 0^+$: setting
+$\frac{\partial}{\partial\lambda} C_2(\lambda; C_1) = \frac{C_1}{2\pi} - \frac{e^{-\lambda}}{1 - e^{-\lambda}} = 0$
+uniquely forces $e^\lambda - 1 = 2\pi / C_1$, i.e.\
+$\lambda_*(C_1) = \log(1 + 2\pi/C_1)$, compressing $C_2$ logarithmically from
+$\Theta(C_1)$ to $\log(e C_1 / (2\pi)) + O(C_1^{-1})$ at the price of a
+logarithmically growing weight $w_{\lambda_*}$ whose $L^1$-variance excess
+$I(\lambda_*)$ remains $O((\log C_1)^2)$.
+
+\begin{lemma}[Optimal-$\lambda$ global minimization and logarithmic compression]\label{lem:opt-lam}
+For every $C_1 > 0$, $\lambda_*(C_1) = \log(1 + 2\pi / C_1)$ is the unique
+global minimizer of $\lambda \mapsto C_2(\lambda; C_1)$ on $(0, \infty)$, and
+$C_2^*(C_1) = C_2(\lambda_*(C_1); C_1)$ satisfies
+\[
+  \log\!\left(1 + \frac{C_1}{2\pi}\right)
+    \;<\; C_2^*(C_1)
+    \;<\; 1 + \log\!\left(1 + \frac{C_1}{2\pi}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $a := C_1 / (2\pi) > 0$, $p := e^{-\lambda} \in (0, 1)$, and
+$p_* := a/(1 + a) = e^{-\lambda_*}$. Then
+$C_2(\lambda; C_1) = -a\log p - \log(1 - p)$ and
+\[
+  C_2(\lambda; C_1) - C_2(\lambda_*; C_1)
+    = -(1 + a)\!\left(p_*\log\frac{p}{p_*} + (1 - p_*)\log\frac{1 - p}{1 - p_*}\right).
+\]
+By the strict inequality $\log y \le y - 1$ for $y > 0$ (strict whenever
+$y \neq 1$), the parenthesized Kullback--Leibler divergence is nonpositive and
+strictly negative whenever $p \neq p_*$ (i.e.\ $\lambda \neq \lambda_*$). Thus
+$\lambda_* = \log(1 + 1/a) = \log(1 + 2\pi/C_1)$ is the unique global minimizer.
+At $\lambda = \lambda_*$, $1 - e^{-\lambda_*} = (1 + a)^{-1}$, so
+$C_2^*(C_1) = a\log(1 + 1/a) + \log(1 + a)$; since $0 < a\log(1 + 1/a) < 1$
+for all $a > 0$, the two-sided logarithmic bound follows.
+\end{proof}
+
+\begin{proposition}[Exact ${}_2F_1$ representation and finite $L^1$-variance excess]\label{prop:2f1-variance}
+For every $\lambda > 0$ and $u \in (0, 1]$, the weight $w_\lambda(u)$ in
+\eqref{eq:wlam-def} satisfies the exact hypergeometric identity
+\eqref{eq:wlam-2f1}. For $0 < \lambda \le \frac{1}{2}$, the $L^1$-variance
+excess integral $I(\lambda) = \int_0^1 \frac{w_\lambda(u)^2 - 1}{u}\dd u$ obeys
+\eqref{eq:Ivar-asymp}, and there exists an absolute constant $C_v > 0$ such
+that for all $0 < \lambda \le \frac{1}{2}$ and $x \ge 2$ with
+$(\log(1/\lambda))^2 \le \log x$,
+\[
+  \sum_{p \le x} \frac{w_\lambda(\log p / \log x)^2}{p}
+    \;\le\; \log\log x + I(\lambda) + C_v.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $q := e^{-\lambda} \in (0, 1)$ and $E_u := e^{-2\lambda(1 - u)}$. Splitting
+the $j = 0$ term in \eqref{eq:wlam-def} and shifting $j = n + 1$ in the first
+sum gives
+\begin{align*}
+  u \sum_{j = 0}^{\infty} \frac{(j + 1) q^j}{u + j}
+    &\;=\; 1 + u \sum_{n = 0}^{\infty} \left(1 + \frac{1 - u}{n + u + 1}\right) q^{n + 1} \\
+    &\;=\; 1 + u\!\left(\frac{q}{1 - q} + \frac{1 - u}{u + 1}\,q\,{}_2F_1(1, u + 1; u + 2; q)\right),
+\end{align*}
+while writing $\frac{j + 1}{j + 2 - u} = 1 - \frac{1 - u}{j + 2 - u}$ in the
+second sum yields
+\[
+  u E_u \sum_{j = 0}^{\infty} \frac{(j + 1) q^j}{j + 2 - u}
+    \;=\; u E_u\!\left(\frac{1}{1 - q} - \frac{1 - u}{2 - u}\,{}_2F_1(1, 2 - u; 3 - u; q)\right).
+\]
+Subtracting the two identities and multiplying by $e^{-\lambda u}$ proves
+\eqref{eq:wlam-2f1}.
+
+Next, let $0 < \lambda \le \frac{1}{2}$ and write $L := \log(1/\lambda) \ge \log 2 > 0$.
+Comparing each term of both ${}_2F_1$ series in \eqref{eq:wlam-2f1} against
+$\sum_{n = 0}^{\infty} \frac{q^n}{n + 1} = -\frac{1}{q}\log(1 - q) = L + O(1)$
+(using $\lvert\frac{1}{n + a} - \frac{1}{n + 1}\rvert \le \frac{2}{(n + 1)(n + 2)}$
+for $a \in [1, 2]$, $\lvert 1 - e^{-\lambda u}\rvert \le \lambda u$, and
+$\lvert\frac{1 - e^{-2\lambda(1-u)}}{1 - q} - 2(1 - u)\rvert \le 2\lambda$)
+gives the explicit pointwise remainder bound
+$E(u) := w_\lambda(u) - (1 + 2 u(1 - u) L)$ satisfying
+$\lvert E(u)\rvert \le 15 u$ for all $u \in (0, 1]$ (making explicit
+\cite[Lemma~2.2]{BuiFloreaHeycock2026}). Expanding the algebraic identity
+\[
+  \frac{w_\lambda(u)^2 - 1}{u} - 4 u(1 - u)^2 L^2
+    \;=\; 4(1 - u) L + 2\bigl(1 + 2 u(1 - u) L\bigr)\frac{E(u)}{u} + \frac{E(u)^2}{u}
+\]
+and bounding the three terms on $(0, 1]$ using $2 u(1 - u) \le \frac{1}{2}$ and
+$\lvert E(u)/u\rvert \le 15$ yields
+\[
+  \left\lvert \frac{w_\lambda(u)^2 - 1}{u} - 4 u(1 - u)^2 L^2 \right\rvert
+    \;\le\; 4 L + 2\!\left(1 + \frac{1}{2} L\right)\cdot 15 + 15^2
+    \;=\; 19 L + 255.
+\]
+Since $\int_0^1 4 u(1 - u)^2 \dd u = \frac{1}{3}$, integrating over $u \in [0, 1]$
+yields \eqref{eq:Ivar-asymp}.
+
+Finally, let $h(u) := \frac{w_\lambda(u)^2 - 1}{u}$, extended continuously to
+$u = 0$. Differentiating \eqref{eq:wlam-2f1} shows that both $\lvert h(u)\rvert$
+and its Lipschitz constant on $[0, 1]$ are bounded by $C_h L^2$ for an
+absolute constant $C_h$. Writing
+$w_\lambda(u)^2 = 1 + u h(u)$ with $u = \frac{\log p}{\log x}$ gives
+\[
+  \sum_{p \le x} \frac{w_\lambda(\log p / \log x)^2}{p}
+    \;=\; \sum_{p \le x} \frac{1}{p}
+      + \frac{1}{\log x}\sum_{p \le x} \frac{\log p}{p}\,h\!\left(\frac{\log p}{\log x}\right).
+\]
+By Mertens' estimates, $\sum_{p \le x} 1/p = \log\log x + O(1)$ and
+$M(t) := \sum_{p \le t} \frac{\log p}{p} = \log t + R(t)$ with
+$\lvert R(t)\rvert \le C_M$ uniformly for $t \ge 1$. Integrating by parts on
+$[1, x]$ yields
+\[
+  \frac{1}{\log x}\int_1^x h\!\left(\frac{\log t}{\log x}\right)\dd M(t)
+    \;=\; \int_0^1 h(u)\dd u
+      + \frac{h(1) R(x) - h(0) R(1)}{\log x}
+      - \frac{1}{\log x}\int_0^1 R(x^u)\,h'(u)\dd u.
+\]
+Since $\lvert h(u)\rvert, \lvert h'(u)\rvert \ll L^2$ and $L^2 \le \log x$,
+the boundary and remainder terms are $O(L^2 / \log x) = O(1)$, proving
+$\sum_{p \le x} w_\lambda(\frac{\log p}{\log x})^2 / p \le \log\log x + I(\lambda) + C_v$.
+\end{proof}
+
+\begin{proposition}[Optimal-$\lambda$ polynomial Tail-2 law]\label{prop:poly-tail2}
+Assume RH. Fix $k \ge \frac{1}{2}$ and $C_0 \ge 1$. There exists
+$A_{\mathrm{Har}} > 0$ (strictly independent of $C_1$) such that for every
+$C_1 \ge 2$, there exists $T_0 \ge 1000$ such that for all $T \ge T_0$,
+\[
+  J_{-k}(T; \BL(C_0, C_1))
+    \;\le\; C_0^k \exp\!\bigl(A_{\mathrm{Har}} C_1^{2k} (\log C_1)^8\bigr)
+      \,T L_T^{(k - 1)^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+First note that from \eqref{eq:wlam-2f1}, writing $w_{\lambda_{\mathrm{eff}}}(u) = e^{-\lambda_{\mathrm{eff}} u} g_{\lambda_{\mathrm{eff}}}(u)$,
+comparing each ${}_2F_1$ term against $\sum_{n = 0}^{\infty} \frac{q^n}{n + 1} = \frac{1}{q} Z(\lambda_{\mathrm{eff}})$
+gives $\lvert g_{\lambda_{\mathrm{eff}}}(u) - (1 + 2 u(1 - u) Z(\lambda_{\mathrm{eff}}))\rvert \le 10 u$
+for every $\lambda_{\mathrm{eff}} > 0$ and $u \in (0, 1]$. Since $e^{-\lambda_{\mathrm{eff}} u} \le 1$
+and $Z(\lambda_{\mathrm{eff}}) \le Z(\lambda)$ whenever $\lambda_{\mathrm{eff}} \ge \lambda > 0$,
+setting $K := 10 + 2 Z(\lambda) \ge 10$ gives both
+$\lvert w_{\lambda_{\mathrm{eff}}}(u)\rvert \le 11 + Z(\lambda)$ and
+$\lvert w_{\lambda_{\mathrm{eff}}}(u)\rvert \le 1 + K u$, hence
+$w_{\lambda_{\mathrm{eff}}}(u)^2 \le 1 + (2K + K^2) u \le 1 + 2 K^2 u$. Summing
+over $p \le x$ with $u = \frac{\log p}{\log x}$ and using Mertens' elementary
+bounds $\sum_{p \le x} 1/p \le \log\log x + 64$ and
+$\frac{1}{\log x}\sum_{p \le x}\frac{\log p}{p} \le 14$ proves the
+uniform-in-$\lambda_{\mathrm{eff}} \ge \lambda$ variance ceiling
+\[
+  \sum_{p \le x} \frac{w_{\lambda_{\mathrm{eff}}}(\log p / \log x)^2}{p}
+    \;\le\; \log\log x + 64 + 30\bigl(10 + 2 Z(\lambda)\bigr)^2
+  \qquad (x \ge 2).
+\]
+
+Now consider the large-$C_1$ regime $C_1 \ge 16$. Instantiate the general
+Harper engine \eqref{eq:gen-harper-master} of Proposition~\ref{prop:bulk-closure}
+with $B_* = 1$, $C_1^{\mathrm{base}} = C_1$, and
+$\lambda = \lambda_*(C_1) = \log(1 + 2\pi/C_1)$. For $C_1 \ge 16$,
+Lemma~\ref{lem:opt-lam} gives
+$1 \le C_2 := C_2^*(C_1) \le \log C_1$ (since $e(1 + C_1/(2\pi)) \le C_1$ for
+$C_1 \ge 16$), $\frac{\pi}{C_1} \le \lambda \le 1$, and
+$Z(\lambda) = -\log(1 - e^{-\lambda}) \le C_2$. Take
+$C_2^{\mathrm{grid}} := C_2$, $M_w := 11 + Z(\lambda) \le 12 C_2$,
+$S_{\mathrm{var}} := 64 + 30(10 + 2 Z(\lambda))^2 \le 4384 C_2^2$,
+$\varepsilon := \frac{1}{4 C_2} \le \frac{1}{4}$, and $r := 1 + \varepsilon$.
+Set
+\[
+  A_{\mathrm{step}} := 9\sqrt{C_2}\,\exp\!\Bigl(k C_2 + \frac{3}{2} k + 4\Bigr),
+  \qquad
+  \beta_{\mathrm{hi}} := \left(\frac{\varepsilon(r - 1)}{768(2k + 1) A_{\mathrm{step}}}\right)^2.
+\]
+Then $2 M_w^2(r - 1) \le 2(12 C_2)^2\cdot\frac{1}{4 C_2} = 72 C_2 \le 81 C_2$,
+while $\frac{k C_2 r + 2}{1 - 2\varepsilon} = \frac{k C_2 + k/4 + 2}{1 - 1/(2 C_2)} \le k C_2 + \frac{3}{2} k + 4$
+for all $C_2 \ge 1$, so both coupling inequalities in \eqref{eq:harper-coupling}
+hold verbatim. Explicitly,
+\[
+  \beta_{\mathrm{hi}}^{-1}
+    \;=\; \bigl(110592(2k + 1)\bigr)^2 C_2^5 \exp(2k C_2 + 3k + 8).
+\]
+Since $e^{C_2} < e(1 + C_1/(2\pi)) \le C_1$ gives $e^{2k C_2} \le C_1^{2k}$ and
+$2\pi/\lambda \le 2 C_1 \le \beta_{\mathrm{hi}}^{-1}$ (valid for all
+$k \ge \frac{1}{2}$), setting $\beta_K = \beta_{\mathrm{hi}}$ ensures
+$B_* = 1 \le \lambda/(2\pi\beta_K)$ and $L_2^2/L_T \le \beta_K$ for all
+$T \ge T_0(k, C_1)$. Substituting into \eqref{eq:gen-harper-master} and
+\eqref{eq:hadamard-star} (using $(2\beta_K)^{k^2} \le 1$ and $C_2 \le \log C_1$),
+the three $C_1$-dependent terms in the exponent satisfy
+\begin{align*}
+  \frac{2k C_2}{\beta_K}
+    &= 2k\bigl(110592(2k + 1)\bigr)^2 e^{3k + 8}\,e^{2k C_2} C_2^6
+    \le A_1(k)\,C_1^{2k}(\log C_1)^8, \\
+  k^2 S_{\mathrm{var}}
+    &\le 4384 k^2 (\log C_1)^2,
+  \qquad
+  2k(6 Z(\lambda) + C_P) \le 2k(6 + C_P)\log C_1,
+\end{align*}
+giving
+$J_{-k}(T; \BL(C_0, C_1)) \le K_{0,\mathrm{raw}}(k)\,C_0^k \exp(A_{\mathrm{big}}(k)\,C_1^{2k}(\log C_1)^8)\,T L_T^{(k - 1)^2}$
+with $K_{0,\mathrm{raw}}, A_{\mathrm{big}} > 0$ strictly independent of $C_1$
+and $C_0$. For the bounded range $2 \le C_1 < 16$, monotonicity
+$\BL(C_0, C_1) \subseteq \BL(C_0, 16)$ absorbs the $C_1 = 16$ value into
+$K_0 := K_{0,\mathrm{raw}}\exp(A_{\mathrm{big}} 16^{2k}(\log 16)^8)$, and
+finally absorbing $K_0$ into the exponential via
+$A_{\mathrm{Har}} := A_{\mathrm{big}} + \frac{\max(0, \log K_0)}{2(\log 2)^8}$
+(using $C_1^{2k}(\log C_1)^8 \ge 2(\log 2)^8$ for all $C_1 \ge 2$ and
+$k \ge \frac{1}{2}$) covers every $C_1 \ge 2$ uniformly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}]
+Parts~(1)--(3) are Propositions~\ref{prop:bulk-closure} and~\ref{prop:window-embed}
+and Lemma~\ref{lem:two-tail}, while Parts~(4)--(6) are
+Lemma~\ref{lem:opt-lam} and Propositions~\ref{prop:2f1-variance}
+and~\ref{prop:poly-tail2}.
+\end{proof}
+
+\begin{remark}
+At $k = 1$, Theorem~\ref{thm:main1}(6) improves the fixed-$\lambda_{\mathrm{unit}}$
+double-exponential Tail-2 barrier $\log K_{\mathrm{Har}}(C_1) \ge 2 C_2^{\mathrm{L}} e^{2 C_2^{\mathrm{L}}}$
+past the crossover $C_1 \approx 49$ (where $C_1^2(\log C_1)^8 < 2 C_2^{\mathrm{L}} e^{2 C_2^{\mathrm{L}}}$;
+at $C_1 = 500$ the wall ratio drops below $10^{-56}$; see Table~\ref{tab:flint}). Consequently, the
+admissible shift ceiling lifts from $C_1 = o(L_4)$ to
+$C_1 = o(L_3^{1/2} L_4^{-4})$ for $T L_2^{o(1)}$ bounds, and from $C_1 = o(L_3)$
+to $C_1 = o(L_2^{1/2} L_3^{-4})$ for $T L_T^{o(1)}$ bounds.
+\end{remark}
+
+\section{Spread-Clump Sharpness, Whitney-Jump Scaling, and Admissible H\"older Decoupling}\label{sec:whit-ref}
+
+\subsection*{Proof Strategy Roadmap}
+We first prove that the quadratic exponent~$2$ in Theorem~\ref{thm:main1}(6) at
+$k = 1$ is matched by the synthetic $M$-point spread-clump configuration,
+finding its exact continuum shift profile $\psi(c)$ and proving unique global
+maximality at $c_* = 2\sqrt{2}$. We then develop a complementary regime for
+actual $\zeta$-zeros whose shift excess is localized at small scales $b < B_*$:
+stopping the general-$k$ Harper engine of Section~2 at $b_K = B_*$ produces a
+$T_0$-uniform linear exponential wall on $\BWh(C_0, C_1^{\mathrm{base}}, B_*)$
+for all $k > 0$. Finally, we analyze H\"older decoupling on dyadic escape-scale
+shells, proving that the admissible exponent $p = 2$ kills GUE-strength
+quadratic tails while every $p \ge 1$ preserves symmetric $m$-clumps.
+
+\medskip\noindent\textbf{Design Rationale: Why Stopping Harper at $B_*$ Gives Linear Whitney Scaling.}
+In Theorem~\ref{thm:main1}, demanding $H(T, b; \rho)/b \le C_1$ down to $b = 1$
+forces the same global parameter $C_1$ to absorb a purely local cluster of
+zeros at small scale $b \ll B_*$, incurring a quadratic cost $C_1^2(\log C_1)^8$
+even when $H(T, b; \rho)/b \le C_1^{\mathrm{base}} = O(1)$ for all $b \ge B_*$.
+Instead, if one stops Harper's multi-scale iteration early at the exact
+escape scale $b_K = B_*$ (taking $\beta_K = \lambda_{\mathrm{unit}} / (2\pi B_*)$
+with fixed $\lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}}$), the majorant \eqref{eq:bfh-gen-lam}
+never evaluates $H(T, b; \rho)$ at any scale $b < B_*$. Moreover, the golden
+ratio cancels identically in $C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}}) / \beta_K = (C_1^{\mathrm{base}} + \pi) B_*$,
+replacing $C_1^2(\log C_1)^8$ by a strictly linear wall $2k(C_1^{\mathrm{base}} + \pi) B_*$
+with a polynomial bonus $B_*^{-k^2}$ from the shorter prime cutoff.
+
+\begin{lemma}[Spread-clump continuum profile and unique maximizer $c_* = 2\sqrt{2}$]\label{lem:spread-psi}
+For every $c > 0$,
+\[
+  \frac{1}{c}\int_1^2 \log\!\left(1 + \frac{c^2}{t^2}\right)\dd t
+    \;=\; \frac{2\log(1 + c^2/4) - \log(1 + c^2)}{c}
+      + 2\!\left(\arctan\frac{2}{c} - \arctan\frac{1}{c}\right)
+    \;=\; \psi(c).
+\]
+Moreover, $\psi$ attains its unique global maximum $\psi_{\max} = \psi(2\sqrt{2}) > 0$
+on $(0, \infty)$ at $c_* = 2\sqrt{2}$, with
+$\psi_{\max} = 2(\arctan\frac{1}{\sqrt{2}} - \arctan\frac{1}{2\sqrt{2}})$.
+\end{lemma}
+
+\begin{proof}
+Integrating by parts with $u = \log(1 + c^2/t^2)$ and $\dd v = \dd t$ gives
+\[
+  \int_1^2 \log\!\left(1 + \frac{c^2}{t^2}\right)\dd t
+    \;=\; \Bigl[t\log\!\left(1 + \frac{c^2}{t^2}\right) + 2c\arctan\frac{t}{c}\Bigr]_1^2,
+\]
+and dividing by $c > 0$ directly yields the closed form for $\psi(c)$.
+Differentiating $\psi(c)$ simplifies to
+\[
+  \psi'(c) \;=\; \frac{1}{c^2}\log\!\left(\frac{1 + c^2}{(1 + c^2/4)^2}\right).
+\]
+Since $1 + c^2 - (1 + c^2/4)^2 = \frac{c^2}{16}(8 - c^2)$, the numerator inside
+the logarithm exceeds $1$ for $0 < c < 2\sqrt{2}$, equals $1$ at $c = 2\sqrt{2}$,
+and is strictly less than $1$ for $c > 2\sqrt{2}$. Hence $\psi$ is strictly
+increasing on $(0, 2\sqrt{2}]$ and strictly decreasing on $[2\sqrt{2}, \infty)$,
+establishing unique global maximality at $c_* = 2\sqrt{2}$. At $c_*^2 = 8$, the
+logarithmic ratio vanishes ($2\log 3 - \log 9 = 0$), leaving
+$\psi_{\max} = 2(\arctan\frac{1}{\sqrt{2}} - \arctan\frac{1}{2\sqrt{2}}) > 0$.
+\end{proof}
+
+\begin{proposition}[Finite-$M$ spread-clump bounds and matching exponent~$2$]\label{prop:spread-extremal}
+For every integer $M \ge 2$, the synthetic $M$-point spread-clump configuration
+satisfies $C_*(1; M) \le e$, $H_{\mathrm{cl}}(b; M)/b \le \psi_{\max}\sqrt{M}$
+for all $b > 0$, and $\Delta W_0(M) \ge M\log M - (4\log 2) M - 3$.
+Consequently, under the hypotheses of Theorem~\ref{thm:main2}(1), the
+configuration satisfies $C_*(1; M') \le e$ and $H_{\mathrm{cl}}(b; M')/b \le C_1$
+for all $b > 0$ while forcing
+$2\Delta W_0(M') - (1 + \varepsilon)\Delta W_{\max} \ge (16\psi_{\max}^2)^{-1} C_1^2 \log C_1$.
+\end{proposition}
+
+\begin{proof}
+Since $u_j = \sqrt{M}(1 + (j + 1)/M)$ is strictly increasing in $j$, comparing
+the right Riemann sums of the decreasing functions $t \mapsto t^{-2}$ and
+$t \mapsto \log(1 + c^2/t^2)$ on $[1, 2]$ (with $c := b/\sqrt{M}$) against
+their integrals gives
+\[
+  \log C_*(1; M) \le 2\sum_{j = 0}^{M - 1} \frac{1}{u_j^2}
+    = \frac{2}{M}\sum_{j = 0}^{M - 1} \frac{1}{(1 + (j+1)/M)^2}
+    \le 2\int_1^2 \frac{\dd t}{t^2} = 1,
+\]
+so $C_*(1; M) \le e$, and similarly
+\[
+  \frac{H_{\mathrm{cl}}(b; M)}{b}
+    = \frac{\sqrt{M}}{c}\cdot\frac{1}{M}\sum_{j = 0}^{M - 1}
+      \log\!\left(1 + \frac{c^2}{(1 + (j+1)/M)^2}\right)
+    \le \sqrt{M}\,\psi(c) \le \psi_{\max}\sqrt{M}
+\]
+by Lemma~\ref{lem:spread-psi}. For the central potential drop, use
+$1 + (\sqrt{M} + j + 1)^2 \ge (j + 1)^2$ and
+$1 + u_j^2 = M(1 + (j + 1)/M)^2(1 + u_j^{-2})$. Comparing the right Riemann sum
+against $\int_1^2 \log t\dd t = 2\log 2 - 1$ gives
+\[
+  \sum_{j = 0}^{M - 1} \log(1 + u_j^2)
+    \;\le\; M\log M + 2\sum_{j = 0}^{M - 1} \log\!\left(1 + \frac{j + 1}{M}\right) + 1
+    \;\le\; M\log M + 2M(2\log 2 - 1) + 2\log 2 + 1.
+\]
+Subtracting this from $2\sum_{j = 1}^M \log j \ge 2(M\log M - M)$ cancels the
+$-2M$ term and leaves
+\[
+  \Delta W_0(M) \;\ge\; M\log M - (4\log 2) M - (2\log 2 + 1)
+    \;\ge\; M\log M - (4\log 2) M - 3.
+\]
+Finally, under $\frac{1}{2}(C_1/\psi_{\max})^2 \le M' \le (C_1/\psi_{\max})^2$,
+we immediately have $H_{\mathrm{cl}}(b; M')/b \le \psi_{\max}\sqrt{M'} \le C_1$
+and $C_*(1; M') \le e$; substituting the bounds on $\Delta W_0(M')$,
+$\Delta W_{\max} \le \frac{6}{5} M'\log M'$, and $\varepsilon \le \frac{1}{4}$
+gives
+\[
+  2\Delta W_0(M') - (1 + \varepsilon)\Delta W_{\max}
+    \;\ge\; \left(2 - \frac{1}{4} - \frac{3}{2}\right) M'\log M'
+    \;=\; \frac{1}{4} M'\log M'
+    \;\ge\; \frac{1}{16\psi_{\max}^2}\,C_1^2\log C_1. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[$T_0$-uniform linear Whitney-jump wall on $\BWh$]\label{prop:whitney-wall}
+Assume RH. Fix $k > 0$, $C_0 \ge 1$, and $C_1^{\mathrm{base}} \ge 0$. Then
+$C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}}) / (\lambda_{\mathrm{unit}} / (2\pi B_*)) = (C_1^{\mathrm{base}} + \pi) B_*$
+identically for all $B_* > 0$, and there exist $c_0, B_{\mathrm{crit}}, K_0 > 0$
+and $T_0 \ge 1000$ (all strictly independent of $B_*$) such that uniformly for
+all $T \ge T_0$ and every $B_* \in [B_{\mathrm{crit}},\, c_0 L_T / L_2^2]$,
+\[
+  J_{-k}(T; \BWh(C_0, C_1^{\mathrm{base}}, B_*))
+    \;\le\; K_0 C_0^k T L_T^{(k - 1)^2} B_*^{-k^2}
+      \exp\!\bigl(2k(C_1^{\mathrm{base}} + \pi) B_*\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Since $e^{-\lambda_{\mathrm{unit}}} = \varphi_{\mathrm{g}}^{-2}$ and $1 - \varphi_{\mathrm{g}}^{-2} = \varphi_{\mathrm{g}}^{-1}$,
+we have $-\log(1 - e^{-\lambda_{\mathrm{unit}}}) = \log\varphi_{\mathrm{g}} = \lambda_{\mathrm{unit}}/2$,
+so
+\[
+  C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}})
+    = \left(\frac{C_1^{\mathrm{base}}}{2\pi} + \frac{1}{2}\right)\lambda_{\mathrm{unit}}
+    = \frac{C_1^{\mathrm{base}} + \pi}{2\pi}\lambda_{\mathrm{unit}},
+\]
+and dividing by $\beta_K = \lambda_{\mathrm{unit}}/(2\pi B_*)$ ($B_* > 0$)
+cancels $\lambda_{\mathrm{unit}}/(2\pi)$ identically to yield
+$(C_1^{\mathrm{base}} + \pi) B_*$.
+
+Now instantiate the general-$k$ Harper engine \eqref{eq:gen-harper-master} of
+Proposition~\ref{prop:bulk-closure} (valid for every $k > 0$) on
+$\BWh(T; C_0, C_1^{\mathrm{base}}, B_*)$ with $\lambda = \lambda_{\mathrm{unit}}$,
+$C_2^{\mathrm{grid}} := \max(1, C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}}))$,
+$r = 2$, $\varepsilon = \frac{1}{4}$, $M_w = 1$, $S_{\mathrm{var}} = 64$,
+$A_{\mathrm{step}} := \sqrt{2}\exp(2(2k C_2^{\mathrm{grid}} + 2))$, and
+terminal cutoff $\beta_K := \lambda_{\mathrm{unit}} / (2\pi B_*)$. Notice
+that $C_2^{\mathrm{grid}}$, $Z(\lambda_{\mathrm{unit}}) = \log\varphi_{\mathrm{g}}$,
+$A_{\mathrm{step}}$, and the upper threshold $\beta_{\mathrm{hi}}$ of
+\eqref{eq:harper-coupling} depend solely on $(k, C_1^{\mathrm{base}})$ and are
+\emph{strictly independent of $B_*$}. Set
+$c_0 := \lambda_{\mathrm{unit}} / (2\pi) > 0$, and pick
+$B_{\mathrm{crit}} := \max(1, c_0 / \beta_{\mathrm{hi}})$ (depending only on
+$k$ and $C_1^{\mathrm{base}}$) so that $\beta_K = c_0 / B_* \le \beta_{\mathrm{hi}}$
+for every $B_* \ge B_{\mathrm{crit}}$.
+
+To verify \emph{$T_0$-uniformity} across the entire interval
+$B_* \in [B_{\mathrm{crit}}, c_0 L_T / L_2^2]$, check the conditions on
+$(T, B_*, \beta_K)$ required by \eqref{eq:gen-harper-master}:
+\begin{enumerate}
+  \item $T \ge T_0$, where $T_0 \ge 1000$ depends only on
+    $(k, C_1^{\mathrm{base}})$ (strictly independent of $B_*$);
+  \item $\beta_K = c_0 / B_* \ge L_2^2 / L_T$: equivalent to
+    $B_* \le c_0 L_T / L_2^2$;
+  \item $b_K = \lambda_{\mathrm{unit}}/(2\pi\beta_K) = B_* \le b_{\max}(T) = L_T/(2\pi L_2)$:
+    implied by $B_* \le c_0 L_T/L_2^2$ once $L_2 \ge \lambda_{\mathrm{unit}}$;
+  \item $(1 + B_*)\alpha_0 \le \frac{3}{2}$: follows from $B_* \le b_{\max}$
+    once $L_2 \ge 3$ and $L_T \ge 2\pi$.
+\end{enumerate}
+Thus a single threshold $T_0 \ge 1000$ independent of $B_*$ suffices for all
+$B_* \in [B_{\mathrm{crit}}, c_0 L_T/L_2^2]$. Moreover,
+$(2\beta_K L_T)^{k^2} = (\lambda_{\mathrm{unit}}/\pi)^{k^2} L_T^{k^2} B_*^{-k^2}$,
+and the exact exponent in \eqref{eq:gen-harper-master} equals
+$2k C_2(\lambda_{\mathrm{unit}}; C_1^{\mathrm{base}})/\beta_K = 2k(C_1^{\mathrm{base}} + \pi) B_*$
+for every $C_1^{\mathrm{base}} \ge 0$. Combining \eqref{eq:gen-harper-master}
+with \eqref{eq:hadamard-star} completes the proof.
+\end{proof}
+
+\begin{proposition}[Admissible H\"older decoupling: GUE kill vs.\ symmetric clump preservation]\label{prop:holder}
+For all $L, \Lambda > 0$, $p_* = \sqrt{\Lambda / L}$ uniquely minimizes
+$f_{\mathrm{H}}(p; L, \Lambda) = (p - 1) L - \Lambda + \Lambda / p$ on
+$(0, \infty)$ with minimum $-(\sqrt{\Lambda} - \sqrt{L})^2$. Moreover, for any
+$c_{\mathrm{GUE}} > 0$, $C_1^{\mathrm{base}} \ge 0$, and $L \in \R$,
+\[
+  \lim_{B \to \infty} \exp\!\Bigl(
+    f_{\mathrm{H}}\bigl(2; L, c_{\mathrm{GUE}} B^2\bigr)
+    + 2(C_1^{\mathrm{base}} + \pi) B
+  \Bigr) \;=\; 0,
+\]
+whereas for all $p \ge 1$, $m \ge 1$, $C_0' \in \R$, and
+$\Lambda_m \le \frac{21}{20} m\log m$, we have
+$2 m\log m - C_0' m - (1 - 1/p)\Lambda_m \ge \frac{19}{20} m\log m - C_0' m$.
+\end{proposition}
+
+\begin{proof}
+Setting $a := \sqrt{L} > 0$ and $b := \sqrt{\Lambda} > 0$, direct algebra gives
+\[
+  f_{\mathrm{H}}(p; L, \Lambda) - \bigl(-(b - a)^2\bigr)
+    = \frac{(p a - b)^2}{p}
+    \ge 0
+  \qquad (p > 0),
+\]
+with strict inequality whenever $p a \neq b$, i.e.\ whenever
+$p \neq b/a = \sqrt{\Lambda/L} = p_*$. Thus $p_*$ is the unique global
+minimizer on $(0, \infty)$.
+
+On a dyadic Whitney-jump shell $\mathcal{E}(B) := \{b_{\mathrm{esc}}(\rho) \in (B/2, B]\}$
+of zero density $\eta = e^{-\Lambda}$, let $B_{\mathrm{crit}}(p)$ denote the
+constant $B_{\mathrm{crit}}$ from Proposition~\ref{prop:whitney-wall} at moment
+$k = p$. Applying H\"older's inequality with exponent $p$ to
+Proposition~\ref{prop:whitney-wall} at $k = p$ (admissible whenever
+$B \ge B_{\mathrm{crit}}(p)$) gives a net logarithmic exponent
+$(p - 1) L - (1 - 1/p)\Lambda + 2(C_1^{\mathrm{base}} + \pi) B = f_{\mathrm{H}}(p; L, \Lambda) + 2(C_1^{\mathrm{base}} + \pi) B$
+(with $L = L_2$).
+Setting $p = 2$ and $\Lambda = c_{\mathrm{GUE}} B^2$ yields
+$f_{\mathrm{H}}(2; L, c_{\mathrm{GUE}} B^2) + 2(C_1^{\mathrm{base}} + \pi) B = L - \frac{1}{2} c_{\mathrm{GUE}} B^2 + 2(C_1^{\mathrm{base}} + \pi) B \to -\infty$
+as $B \to \infty$ for every fixed $L \in \R$, so its exponential tends to $0$. Conversely, for a symmetric
+$m$-clump model of density $\eta_m = e^{-\Lambda_m}$ with
+$\Lambda_m \le \frac{21}{20} m\log m$, since $1 - 1/p \le 1$ for every $p \ge 1$,
+we have
+$2 m\log m - C_0' m - (1 - 1/p)\Lambda_m \ge (2 - \frac{21}{20}) m\log m - C_0' m = \frac{19}{20} m\log m - C_0' m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2}]
+Part~(1) combines Lemma~\ref{lem:spread-psi} and
+Proposition~\ref{prop:spread-extremal}, Part~(2) is
+Proposition~\ref{prop:whitney-wall}, and Part~(3) is
+Proposition~\ref{prop:holder}.
+\end{proof}
+
+\begin{remark}[Forward contrast with pair-correlation excision]
+Under RH alone, local zero-density bounds restrict symmetric $m$-clumps to
+density $\log \eta_m \le -(1 + o(1)) m\log m$. In pair-correlation or
+alternative-hypothesis excision problems where the local perturbation scales
+linearly as $O(m)$, this super-linear density suppression suffices to absorb
+symmetric clumps; by contrast, for the Gonek--Hejhal moment $J_{-1}$,
+Proposition~\ref{prop:holder} shows that the $2 m\log m$ amplification outpaces
+$(1 - 1/p)\Lambda_m$ for every H\"older exponent $p \ge 1$, separating the
+negative-moment mechanism cleanly from pair-correlation excision.
+\end{remark}
+
+\section{Sub-Polynomial \texorpdfstring{$B_2(C_0)$}{B2(C0)} Collapse and Exact Contrasts}
+
+\subsection*{Proof Strategy Roadmap}
+We now drop the multi-scale shift condition completely and work on $B_2(C_0)$
+alone. First, an elementary application of Bernoulli's inequality bounds the
+shifted Hadamard kernel $\varphi_b(u)$ universally in terms of the local
+repulsion kernel $\log(1 + u^{-2})$, transferring $J_{-k}(T; B_2(C_0))$ directly
+to the global discrete horizontal moment $\mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta_k)$
+at the Bui--Florea--Heycock shift $\delta_k \asymp L_T^{-1/(2k)} L_2^{-1}$.
+Second, we prove the RH-only discrete horizontal negative moment
+$\mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta) \ll T L_T \delta^{-k^2}$ for all
+$k > \frac{1}{2}$ via a discrete layer-cake decomposition, a general-$k$
+holomorphic Euler-product tilt, and dyadic prime-block tail bounds. Combining
+the two yields the sub-polynomial collapse $J_{-1}(T; B_2(C_0)) = T^{1 + o(1)}$
+($\Theta_{B_2}(1) = 0$), which we contrast with both the fixed-gap no-$B_2$
+symmetric-clump exponent $\Theta(1, 0, 1) = \frac{1}{2}$ and the spread-clump
+$O(T)$ barrier.
+
+\medskip\noindent\textbf{Design Rationale: Why Bernoulli's Inequality Collapses $\Theta_{B_2} = 0$ If and Only If $k \le 1$.}
+Without a linear-shift cap $H(T, b; \rho) \le C_1 b$, one cannot stop a cluster
+of zeros at distance $u \asymp b$ from making $H(T, b; \rho)$ grow quadratically
+in $b$: indeed, $\lim_{u \to \infty} \varphi_b(u) / \frac{1}{2}\log(1 + u^{-2}) = b^2 + 2b$.
+Crucially, Bernoulli's elementary inequality shows that $b^2 + 2b$ is also a
+\emph{global} upper bound for every $b \ge 1$ and $u \neq 0$, yielding
+$H(T, b; \rho) \le \frac{1}{2}(b^2 + 2b)\log C_0 + \log(1 + b) - \pi b$ on all
+of $B_2(C_0)$. Evaluating at the smallest shift $\delta_k \asymp L_T^{-1/(2k)} L_2^{-1}$
+where $\mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta_k)$ is known under RH alone
+gives $b_k = \delta_k / \alpha_0 \asymp L_T^{1 - 1/(2k)} L_2^{-1}$ and hence
+$H(T, b_k; \rho) \ll_{C_0} b_k^2 \asymp L_T^{2 - 1/k} L_2^{-2}$. This exponent
+is $o(L_T)$---collapsing the power of $T$ from $T^{1 + \Theta}$ to $T^{1 + o(1)}$---if
+and only if $2 - 1/k \le 1$, i.e.\ precisely $k \le 1$.
+
+\begin{lemma}[Universal Bernoulli shift-kernel domination and $B_2(C_0)$ transfer]\label{lem:bernoulli-b2}
+For every $b \ge 1$ and $u \neq 0$,
+\begin{equation}\label{eq:bernoulli-kernel}
+  \log\!\left(\frac{(1 + b)^2 + u^2}{1 + u^2}\right)
+    \;\le\; (b^2 + 2b)\,\log\!\left(1 + \frac{1}{u^2}\right).
+\end{equation}
+Consequently, for every $C_0 \ge 1$ and $c_\delta > 0$, there exist
+$C, A_0 > 0$ and $T_0 \ge 1000$ such that under RH, for all $T \ge T_0$ and
+$\delta_1 := c_\delta L_T^{-1/2} L_2^{-1}$,
+\[
+  J_{-1}(T; B_2(C_0))
+    \;\le\; C C_0 L_T^{-2} \exp\!\left(\frac{A_0 L_T}{L_2^2}\right)
+      \mathcal{M}_{-1}^{\mathrm{hor}}(T; \delta_1).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $x := u^{-2} > 0$ and $r := b^2 + 2b \ge 3 > 1$. Since
+$\frac{(1 + b)^2 + u^2}{1 + u^2} = 1 + \frac{b^2 + 2b}{1 + u^2} \le 1 + r x$
+and Bernoulli's inequality for real exponent $r \ge 1$ gives
+$1 + r x \le (1 + x)^r$, taking logarithms yields
+\[
+  \log\!\left(1 + \frac{b^2 + 2b}{1 + u^2}\right)
+    \;\le\; \log(1 + r x)
+    \;\le\; r\log(1 + x)
+    \;=\; (b^2 + 2b)\log\!\left(1 + \frac{1}{u^2}\right).
+\]
+Summing \eqref{eq:bernoulli-kernel} over all nontrivial zeros $\rho \neq \rho_0$
+with multiplicity $m(\rho)$ and adding the self-term $\log(1 + b)$ from
+$\rho = \rho_0$ gives, for every $\rho_0 \in B_2(T; C_0)$ and $b \ge 1$,
+\[
+  H(T, b; \rho_0) \;\le\; \frac{1}{2}(b^2 + 2b)\log C_0 + \log(1 + b) - \pi b.
+\]
+Choosing $b = b_1(T)$ so that $(1 + b)\alpha_0 = \delta_1 = c_\delta L_T^{-1/2} L_2^{-1}$,
+we have $b_1(T) \le \frac{c_\delta}{2\pi} L_T^{1/2} L_2^{-1}$, so
+$2 H(T, b_1; \rho_0) \le A_0 L_T / L_2^2 + O(1)$. Substituting into the Hadamard
+shift identity \eqref{eq:hadamard-star} and summing over $\rho_0 \in B_2(T; C_0)$
+gives the stated transfer to $\mathcal{M}_{-1}^{\mathrm{hor}}(T; \delta_1)$.
+\end{proof}
+
+\begin{proposition}[RH discrete horizontal negative moments for $k > \frac{1}{2}$]\label{prop:rh-hor}
+Assume RH. For every $k > \frac{1}{2}$, there exist $c_k \ge 1$,
+$K_{\mathrm{hor}} > 0$, and $T_0 \ge 1000$ such that for all $T \ge T_0$ and
+all $c_k L_T^{-1/(2k)} L_2^{-1} \le \delta \le \frac{1}{2}$,
+\[
+  \mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta)
+    \;\le\; K_{\mathrm{hor}}\,T L_T\,\delta^{-k^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $k > \frac{1}{2}$ and $\delta \in [c_k L_T^{-1/(2k)} L_2^{-1}, \frac{1}{2}]$,
+and write $W_\delta(t) := -\log\lvert\zeta(\frac{1}{2} + \delta + it)\rvert$.
+Since $k > \frac{1}{2}$, we have $1 - \frac{1}{2k} > 0$, so for all
+sufficiently large $T$, $\delta \ge L_2^{13}/\log T \ge 1/\log T$. By the
+classical RH Littlewood lower bound (e.g.~\cite[Lemma~2.2]{BuiFlorea2024},
+which gives $W_\delta(\gamma) \le C_{\mathrm{BF}}\log T$ uniformly across all
+$1/\log T \le \delta \le \frac{1}{2}$), set $V_* := C_{\mathrm{BF}}\log T$
+with an absolute constant $C_{\mathrm{BF}} \ge 1$, and fix the logarithmic
+bulk threshold $M := A_0 L_2$ with $A_0 = A_0(k, C_{\mathrm{BF}}) \ge \max(60(k + 1), 1/k)$
+chosen large enough for Step~2 below. For $T$ large enough that $M \le V_*$,
+the exact one-dimensional layer-cake identity
+\[
+  e^{2k w} \;=\; e^{2k\min(w, M)}
+    + \int_M^{V_*} 2k e^{2k V}\,\mathbf{1}_{V < w}\dd V
+  \qquad (w \le V_*)
+\]
+(verified by splitting at $w$ when $w > M$) summed over all nontrivial zeros
+$\rho$ in $(T, 2T]$ with multiplicity $m(\rho)$ gives
+\begin{equation}\label{eq:layer-cake-disc}
+  \frac{\mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta)}{N(T, 2T]}
+    \;=\; \frac{1}{N(T, 2T]}\sum_{T < \gamma \le 2T} m(\rho)\,e^{2k\min(W_\delta(\gamma), M)}
+      + \int_M^{V_*} 2k e^{2k V}\,\PP_{\mathrm{disc}}(W_\delta > V)\dd V,
+\end{equation}
+where $\PP_{\mathrm{disc}}(W_\delta > V) := N(T, 2T]^{-1}\sum_{T < \gamma \le 2T,\, W_\delta(\gamma) > V} m(\rho)$.
+
+\emph{Step 1: Bulk term ($W_\delta \le M$).}
+Set $x_{\mathrm{big}} := T^{1/(32 k A_0 L_2)}$ so that
+$\delta\log x_{\mathrm{big}} \gg_k \delta(\log T)/L_2 \ge L_2^{12} \to \infty$,
+giving $Z(\delta\log x_{\mathrm{big}}) \ll e^{-c L_2^{12}} \ll L_2^{-1}$; hence
+the shift term $\frac{\log T}{\log x_{\mathrm{big}}} Z(\delta\log x_{\mathrm{big}}) = 32 k A_0 L_2 Z(\delta\log x_{\mathrm{big}})$
+is $o(1)$ and absorbed into $C_{\mathrm{big}} = O(1)$. At cutoff $x_{\mathrm{big}}$,
+the RH prime-sum majorant gives
+$W_\delta(t) \le \mathrm{Re}\,P_{x_{\mathrm{big}}}(t) + \mathrm{Re}\,Q_{> M_0}(t) + C_{\mathrm{big}} + 6 M_0$,
+where $Q_{> M_0}$ is the prime-square sum over $M_0(k) < p \le \sqrt{x_{\mathrm{big}}}$
+(with $M_0(k)$ chosen large enough that its variance is $\ll_k 1$). Let
+$E_N(z) := \sum_{n = 0}^{N} z^n / n!$ denote the truncated exponential with
+$N := \lfloor 8 k A_0 L_2\rfloor$ and $q := \lfloor 4 k A_0 L_2\rfloor$. Then
+every $t \in [T, 2T]$ satisfies the elementary pointwise majorization
+\begin{align*}
+  e^{2k\min(W_\delta(t), M)}
+    \;\le\;& \frac{e^{2k M}}{M^{2q}}\Bigl(\lvert P_{x_{\mathrm{big}}}(t)\rvert^{2q}
+      + \lvert Q_{> M_0}(t)\rvert^{2q}\Bigr) \\
+      &+ 16 e^{2k(C_{\mathrm{big}} + 6 M_0)}
+        \bigl\lvert E_N(k P_{x_{\mathrm{big}}}(t))\,E_N(k Q_{> M_0}(t))\bigr\rvert^2:
+\end{align*}
+if $\lvert P_{x_{\mathrm{big}}}(t)\rvert > M$ or $\lvert Q_{> M_0}(t)\rvert > M$,
+the corresponding $2q$-th power term already exceeds $e^{2k M}$; otherwise
+$\lvert k P_{x_{\mathrm{big}}}\rvert, \lvert k Q_{> M_0}\rvert \le k M \le N/4$,
+where $e^{2\mathrm{Re}\,z} \le 4\lvert E_N(z)\rvert^2$. Every Dirichlet
+polynomial on the right has length at most $x_{\mathrm{big}}^{2N} \le T^{1/2} \le T/(\log T)^4$.
+Evaluating the discrete zero average by the RH Landau--Gonek mean value
+theorem~\cite{Gonek1993} bounds the two $2q$-th moment terms by
+$O_k(e^{2k M}(q L_2/M^2)^q) = O_k(1)$ (by Stirling decay at $A_0 \ge 60(k + 1)$)
+and the holomorphic product tilt by
+$O_k\bigl(\exp(k^2 \sum_{p \le x_{\mathrm{big}}} p^{-1 - 2\delta})\bigr) = O_k(\delta^{-k^2})$.
+
+\emph{Step 2: Intermediate tail (Case 1 of~\cite[Lemma~7.3]{BuiFloreaHeycock2026}).}
+Let $V_1 := B_{\mathrm{mid}}\delta\log T$ (with $B_{\mathrm{mid}} \ge 1$
+depending on $C_{\mathrm{BF}}$, so $A_{\mathrm{mid}} := 4 B_{\mathrm{mid}} \ge 4$). For every
+$V \in [M, V_1]$, set $x_V := T^{A_{\mathrm{mid}}/V}$. Because $V \le V_1$,
+we have $\delta\log x_V = \frac{A_{\mathrm{mid}}\delta\log T}{V} \ge 4$
+identically, so $Z(\delta\log x_V) \le \frac{1}{20}$ and the shift error
+$\frac{\log T}{\log x_V} Z(\delta\log x_V) \le \frac{V}{20 A_{\mathrm{mid}}} \le \frac{1}{4} V$,
+yielding the event cover
+$\{W_\delta > V\} \subseteq \{\lvert P_{x_V}\rvert > \frac{V}{4}\} \cup \{\lvert Q_{> 100}\rvert > \frac{V}{4}\}$.
+Applying Markov's inequality at even moment order $2 q_V$ with
+$q_V := \lfloor \frac{V}{2 A_{\mathrm{mid}}}\rfloor$ (so the Dirichlet length
+is $x_V^{q_V} \le T^{1/2} \le T/(\log T)^4$ and the prime variance is at most
+$2 L_2$) gives
+\[
+  \PP_{\mathrm{disc}}(W_\delta > V)
+    \;\ll\; \left(\frac{q_V\cdot 2 L_2}{(V/4)^2}\right)^{q_V}
+    \;\le\; \left(\frac{16 L_2}{A_{\mathrm{mid}} V}\right)^{V/(3 A_{\mathrm{mid}})}
+    \;\le\; \left(\frac{16}{A_0}\right)^{V/(3 A_{\mathrm{mid}})}
+    \;\le\; e^{-(2k + 2) V},
+\]
+once $A_0 \ge 16 e^{3 A_{\mathrm{mid}}(2k + 2)}$. Integrating against $2k e^{2k V}$
+over $[M, V_1]$ yields $\ll \int_M^\infty 2k e^{-2V}\dd V = O_k(1)$.
+
+\emph{Step 3: Extreme tail (Case 2 via dyadic prime-block cover).}
+For $V_1 < V \le V_* = C_{\mathrm{BF}}\log T$, set
+$u := V / (\delta\log T) \ge B_{\mathrm{mid}}$,
+$J := \lceil\log u - \log\log u + 4\rceil$
+(following~\cite[Lemma~7.3]{BuiFloreaHeycock2026}),
+$X_{\max} := T / (\log T)^4$, and $x_V := X_{\max}^{J/V}$. Then
+$J \le 4 L_2$ and $J e^J \le 2 e^5 u$, so $(\delta\log T) J e^J \le 2 e^5 V$.
+Because $\delta \ge c_k L_T^{-1/(2k)} L_2^{-1}$, choosing $c_k \ge 1$ large
+enough enforces both the strict gap
+$\log V - 2k J \ge C_{\mathrm{dyad}} + 2$ (for a $C_{\mathrm{BF}}$-dependent
+constant $C_{\mathrm{dyad}} > 0$) and $Z(\delta\log x_V) \le J - 2$.
+Hence the shift remainder
+$\frac{\log T}{\log x_V} Z(\delta\log x_V) \le \frac{V}{J}(1 + \frac{1}{2J})(J - 2) \le V - \frac{3 V}{2 J}$
+leaves a margin of at least $\frac{3 V}{2 J}$ for the prime and prime-square
+sums. Splitting primes $p \le x_V$ into the initial block $Q_0$ ($p \le y_1$),
+blocks $S_j$ on $(y_j, y_{j+1}]$ with $y_j := X_{\max}^{j/V}$
+($1 \le j < J$), and the prime-square sum $Q_{\mathrm{sq}}$, we cover
+$\{W_\delta > V\}$ by
+$\{\lvert Q_0\rvert > \frac{V}{4 J}\} \cup \{\lvert Q_{\mathrm{sq}}\rvert > \frac{V}{4 J}\} \cup \bigcup_{j = 1}^{J - 1} \{\lvert S_j\rvert > \frac{V}{16 J (J - j)^2}\}$.
+Applying Markov's inequality on block $j$ at order
+$q_j := \lfloor V / (j + 1)\rfloor$ (whose Dirichlet length is
+$y_{j+1}^{q_j} \le X_{\max}$ and whose variance satisfies
+$\sigma_j^2 \ll (J - j)^2 / (j + 1)$) yields, using
+$J \le (j + 1)(J - j)$ and $\log V - 2k J \ge C_{\mathrm{dyad}} + 2$,
+\[
+  \left(\frac{q_j \sigma_j^2}{\bigl(V / (16 J (J - j)^2)\bigr)^2}\right)^{q_j}
+    \;\le\; \exp\!\Bigl(-\Bigl(\frac{V}{J} - 1\Bigr)(\log V - C_{\mathrm{dyad}})\Bigr)
+    \;\le\; e^{-2k V - 4 L_2},
+\]
+and the same bound holds for $Q_0$ and $Q_{\mathrm{sq}}$. Summing over
+$J + 1 \le 5 L_2$ blocks gives
+$\PP_{\mathrm{disc}}(W_\delta > V) \ll e^{-2k V - 3 L_2}$ across $[V_1, V_*]$,
+whose integral against $2k e^{2k V}$ is at most
+$O_k(V_* e^{-3 L_2}) = O_k(1)$.
+
+Combining Steps~1--3 with $N(T, 2T] \le 2 T L_T$ proves
+$\mathcal{M}_{-k}^{\mathrm{hor}}(T; \delta) \le K_{\mathrm{hor}} T L_T \delta^{-k^2}$.
+\end{proof}
+
+\begin{remark}[Companion $k = \frac{1}{2}$ anchor]
+At the critical index $k = \frac{1}{2}$, Theorem~1.2 of the companion
+paper~\cite{Sun2026MicroWindow} proves under RH alone that for every $c > 0$,
+$\mathcal{M}_{-1/2}^{\mathrm{hor}}(T; \delta) \le K_{\mathrm{hor}} T L_T \delta^{-1/4}$
+uniformly for $c / L_T \le \delta \le \frac{1}{2}$ and $T \ge T_0(c)$. That
+result is also re-exported in the companion Lean specification file
+{\footnotesize\code{lean/StatementB2Collapse.lean}} for completeness across
+$k \ge \frac{1}{2}$, though only Proposition~\ref{prop:rh-hor}
+($k > \frac{1}{2}$) is required for Theorem~\ref{thm:main3}(1).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+For Part~(1), combine Lemma~\ref{lem:bernoulli-b2} (with $c_\delta = c_1$ from
+Proposition~\ref{prop:rh-hor} at $k = 1$) with
+$\mathcal{M}_{-1}^{\mathrm{hor}}(T; \delta_1) \le K_{\mathrm{hor}} T L_T \delta_1^{-1} = (K_{\mathrm{hor}}/c_1) T L_T^{3/2} L_2$:
+\[
+  J_{-1}(T; B_2(C_0))
+    \;\le\; \frac{C C_0 K_{\mathrm{hor}}}{c_1}\,T\,L_T^{-1/2} L_2
+      \exp\!\left(\frac{A_0 L_T}{L_2^2}\right)
+    \;\le\; K_{\mathrm{eff}}\,T \exp\!\left(\frac{A_0' L_T}{L_2^2}\right).
+\]
+Since $L_T / L_2^2 = o(\log T)$, for every $\varepsilon > 0$ this is eventually
+at most $T^{1 + \varepsilon}$, giving $\Theta_{B_2}(1) = 0$. For general $k > 0$,
+$\max(0, 2 - 1/k - 1) = \max(0, 1 - 1/k) = 0$ if and only if $k \le 1$ (and
+equals $\frac{1}{3}$ at $k = \frac{3}{2}$); repeating the transfer at
+$\delta_k = c_k L_T^{-1/(2k)} L_2^{-1}$ for $\frac{1}{2} < k \le 1$ gives
+$b_k^2 \ll L_T^{2 - 1/k} L_2^{-2} = o(L_T)$ and hence
+$J_{-k}(T; B_2(C_0)) \le T^{1 + \varepsilon}$ eventually.
+
+For Part~(2) (Contrast~A), pair the $\pm j$ factors ($1 \le j \le r$) in
+$R_{2r + 1, \delta_0}(u)$ and observe the elementary quartic floor:
+\[
+  \bigl(\delta_0^2 + (u - j)^2\bigr)\bigl(\delta_0^2 + (u + j)^2\bigr)
+    = (j^2 + \delta_0^2 - u^2)^2 + 4\delta_0^2 u^2
+    \ge j^4
+  \qquad (\lvert u\rvert \le \delta_0),
+\]
+while each denominator factor for $\lvert u\rvert \le \delta_0/2$ satisfies
+$\delta_0^2 + (u - \frac{j}{2r}\delta_0)^2 \le 2\delta_0^2$ and the $j = 0$
+factor contributes at least $1$. Thus
+$R_{2r + 1, \delta_0}(u) \ge (r!)^4 / (2\delta_0^2)^{2r}$; applying Stirling's
+inequality $r! \ge \sqrt{2\pi r}\,(r/e)^r$ gives the stated floor
+$2\pi^2 r^2 (\frac{2r}{2\sqrt{2} e \delta_0})^{4r}$. For the interior hole
+profile $g(\lambda)$ on $(0, 1)$, differentiating gives
+$g'(\lambda) = 2/\lambda - \log\frac{1 + \lambda}{1 - \lambda}$ and
+$g''(\lambda) = -2/(\lambda^2(1 - \lambda^2)) < 0$; since $g'(\frac{1}{2}) > 0$
+and $g'(\frac{17}{20}) < 0$, the intermediate value theorem yields a unique
+maximizer $\lambda_{\mathrm{h}} \in (\frac{1}{2}, \frac{17}{20})$, where
+substituting $\log\frac{1 + \lambda_{\mathrm{h}}}{1 - \lambda_{\mathrm{h}}} = 2/\lambda_{\mathrm{h}}$
+simplifies $g(\lambda_{\mathrm{h}})/2$ to
+$\frac{1}{2}\log\frac{\lambda_{\mathrm{h}}^2}{1 - \lambda_{\mathrm{h}}^2} \in (0, \frac{1}{2})$.
+Taking logarithms in the Stirling floor at $\delta_0 = 1$ and $r \ge c L_T'$
+yields the displayed lower bound approaching $2\Theta(1, 0, 1) = 1$.
+
+Part~(3) (Contrast~B) follows immediately from
+Proposition~\ref{prop:spread-extremal}.
+\end{proof}
+
+\section{Tail-1 Obstructions and Girsanov--Saddle Decoupling}
+
+\subsection*{Proof Strategy Roadmap}
+By Theorem~\ref{thm:main1}(3) and Theorem~\ref{thm:main3}(1), closing
+$J_{-1}(T) \ll T$ beyond the bulk requires controlling Tail~1
+($\mathcal{T}_1(C_0) = \{\mathcal{C}_{\mathrm{loc}}(T; \rho) > C_0\}$). We prove four model
+obstructions characterizing precisely which hypotheses fail to close Tail~1:
+(i) bandlimited pair-correlation control~\cite{Montgomery1973} with $o(1)$
+error cannot rule out near-double splitting above $\psi_c = O(1)$; (ii)
+marginal $\beta$-repulsion ($\beta > 2$) plus global $I_{-1}$ control is
+defeated by surgical pair-pinching at height $G \ge p_* L_2$; (iii) in the
+Gaussian-copula model, Girsanov tilting yields an exact closed form forcing
+$r_c^{\mathrm{GC}}(\beta) = 0$; and (iv) four explicit probability couplings
+separate linear correlation from exponential tail coupling, pinpointing the
+exact saddle-decoupling threshold $b_*(\beta) = (1 + \sqrt{2/\beta})^{-1}$.
+
+\medskip\noindent\textbf{Design Rationale: Why Girsanov Tilting Forces $r_c^{\mathrm{GC}}(\beta) = 0$ and Saddle Decoupling at $b_*(\beta)$.}
+In the product model $\lvert\zeta'(\rho_n)\rvert^{-2} \approx e^{2 G_n + 2 E_n}$
+where $G_n \sim \mathcal{N}(0, \frac{1}{2} L_2)$ is the global log-zeta field
+and $E_n \sim \mathrm{Exp}(\beta)$ is the local nearest-neighbor repulsion
+exponent ($\beta = 3$ for GUE), one might hope that any small positive
+correlation $r = \mathrm{Corr}(G, E) < r_c(\beta)$ still keeps
+$\E[e^{2(G + E)}] = O(e^{L_2})$. However, weighting by $e^{2k G}$ performs a
+Girsanov change of measure that shifts the mean of the Gaussian field $G$ from
+$0$ to the saddle $k L_2$ (a shift of $k\sqrt{2 L_2}$ standard deviations).
+Under a Gaussian copula of parameter $\rho > 0$ (with linear correlation
+$r = \kappa_{\mathrm{GC}}\rho$, where $\kappa_{\mathrm{GC}} := \E[\phi(Z)/\overline{\Phi}(Z)]$),
+this tilts the conditioned standard normal $Z_2$ by $+k\sqrt{2}\rho\sqrt{L_2}$,
+magnifying the inverse tail $\overline{\Phi}(Z_2)^{-2k/\beta}$ by
+$\exp(\frac{2k^3}{\beta - 2k}\rho^2 L_2)$ and collapsing
+$r_c^{\mathrm{GC}}(\beta)$ to $0$. Conversely, decoupling $G$ and $E$ only
+above a cutoff $G > b L_2$ still fails whenever $b > b_*(\beta)$ because on
+the coupled lower region $z = u\sqrt{2 L_2} \le b\sqrt{2 L_2}$ the integrand
+exponent $-1 + 2u - (1 - 2/\beta)u^2$ increases strictly across $[0, 1]$ toward
+the unconstrained saddle $u_* = (1 - 2/\beta)^{-1} > 1$, crossing from negative
+to positive at the boundary $u = b$ once $b > b_*(\beta) = (1 + \sqrt{2/\beta})^{-1}$.
+
+\begin{proposition}[Near-double splitting and surgical pair-pinching past $\beta > 2$]\label{prop:nd-surg}
+Parts~(1) and~(2) of Theorem~\ref{thm:main4} hold for every $p_{\mathrm{dbl}} > 0$,
+$\psi(n) \to \infty$ ($\psi(n) > 0$), and $\beta > 2$.
+\end{proposition}
+
+\begin{proof}
+For Part~(1), consider a bandlimited circle ensemble of $N$ points on
+$[0, 2\pi)$ (mean spacing $2\pi/N$) with Fourier test window supported on
+$\lvert k\rvert \le N$. Splitting a double point at $\theta_0$ into
+$\theta_0 \pm \frac{\pi\eta}{N}$ changes the squared $k$-th Fourier mode from
+$\lvert 2 e^{i k \theta_0}\rvert^2 = 4$ to
+$\lvert e^{i k(\theta_0 + \pi\eta/N)} + e^{i k(\theta_0 - \pi\eta/N)}\rvert^2 = 4\cos^2(\pi k\eta/N)$,
+a decrease of
+$4\sin^2(\pi k\eta/N) = 2(1 - \cos(2\pi k\eta / N)) \le 4\pi^2 (k/N)^2 \eta^2 \le 4\pi^2 \eta^2$
+(averaging to $2\pi^2 p_{\mathrm{dbl}} \eta^2$ across a density-$p_{\mathrm{dbl}}$
+family), while amplifying $\eta^{-2}$ by $p_{\mathrm{dbl}}/\eta^2$. Setting
+$\eta(n) := \sqrt{p_{\mathrm{dbl}} / \psi(n)} > 0$ gives identically
+$p_{\mathrm{dbl}} / \eta(n)^2 = \psi(n)$ and
+$2\pi^2 p_{\mathrm{dbl}} \eta(n)^2 = 2\pi^2 p_{\mathrm{dbl}}^2 / \psi(n)$.
+Since $\psi(n) \to \infty$, both $\eta(n)$ and $2\pi^2 p_{\mathrm{dbl}} \eta(n)^2$
+converge to $0$.
+
+For Part~(2), set $p_* = \beta / (\beta - 2)$,
+$p_{\mathrm{surg}} = (L_T')^{-p_*^2} (L_2')^{-1/2}$, and
+$\eta_* = p_{\mathrm{surg}}^{1/\beta}$. Direct algebra yields
+\[
+  2 p_* - 1 - p_*^2 = -(p_* - 1)^2 = -\frac{4}{(\beta - 2)^2} < 0,
+\]
+so $p_{\mathrm{surg}} (L_T')^{2 p_* - 1} = (L_T')^{-4/(\beta - 2)^2} (L_2')^{-1/2}$
+decays as a negative power of $L_T'$ (leaving the continuous moment proxy
+unperturbed). On the other hand, dropping all nonnegative terms outside the
+pinched set $S$ and using $G_i \ge p_* L_2'$, $d_{\mathrm{surg}, i} = \eta_*$,
+and $\lvert S\rvert \ge c_S p_{\mathrm{surg}} N \ge c_N c_S T L_T' p_{\mathrm{surg}}$
+gives
+\begin{align*}
+  (L_T')^{-2}\sum_{i = 1}^{N} e^{2 G_i}\bigl(1 + d_{\mathrm{surg}, i}^{-2}\bigr)
+    &\ge (L_T')^{-2}\,\lvert S\rvert\,(L_T')^{2 p_*}\,\eta_*^{-2} \\
+    &\ge c_N c_S\,T\,(L_T')^{2 p_* - 1 - p_*^2(1 - 2/\beta)}\,(L_2')^{-1/2 + 1/\beta} \\
+    &= c_N c_S\,T\,(L_T')^{2/(\beta - 2)}\,(L_2')^{-1/2 + 1/\beta},
+\end{align*}
+since $2 p_* - 1 - p_*^2(1 - 2/\beta) = 2 p_* - 1 - p_* = p_* - 1 = 2/(\beta - 2)$.
+\end{proof}
+
+\begin{proposition}[Exact Gaussian-copula Girsanov tilting and $r_c^{\mathrm{GC}}(\beta) = 0$]\label{prop:girsanov}
+For every $k > 0$, $\beta > 2k$, $L_2 \ge 0$, and $\lvert\rho\rvert \le 1$,
+\[
+  \frac{\E\bigl[e^{2k(G_{\mathrm{GC}} + E_{\mathrm{GC}})}\bigr]}
+       {\E\bigl[e^{2k G_{\mathrm{GC}}}\bigr]}
+    = F_{k, \beta}\bigl(\rho\sqrt{L_2}\bigr),
+  \qquad
+  \lim_{\lambda \to \infty} \frac{\log F_{k, \beta}(\lambda)}{\lambda^2}
+    = \frac{2 k^3}{\beta - 2k},
+\]
+and for any sequence $\lambda_n \ge 0$, $F_{k, \beta}(\lambda_n) = O(1)$ if and
+only if $\lambda_n = O(1)$.
+\end{proposition}
+
+\begin{proof}
+Write $a := k\sqrt{2 L_2}$. By Tonelli's theorem on
+$(\R^2, \mu_{\mathrm{G}}^{\otimes 2})$, integrating out the independent normal
+variable $z_1$ yields $\E[e^{2k G_{\mathrm{GC}}}] = e^{k^2 L_2}$ and
+\[
+  \E\bigl[e^{2k(G_{\mathrm{GC}} + E_{\mathrm{GC}})}\bigr]
+    = e^{k^2(1 - \rho^2) L_2}
+      \int_{\R} e^{a \rho z_2}\,\overline{\Phi}(z_2)^{-2k/\beta}\dd\mu_{\mathrm{G}}(z_2).
+\]
+Dividing by $e^{k^2 L_2}$ puts the factor $e^{a\rho z_2 - (a\rho)^2/2}$ inside
+the integral; substituting $z_2 = w + a\rho = w + k\sqrt{2}\,(\rho\sqrt{L_2})$
+absorbs the exponential weight into the Gaussian density (Girsanov shift),
+yielding the exact identity $F_{k, \beta}(\rho\sqrt{L_2})$.
+
+To evaluate the logarithmic asymptotic as $\lambda \to \infty$, write
+$\alpha := 2k/\beta \in (0, 1)$ and $s := k\sqrt{2}\,\lambda$. Split the
+integral at $w + s = 1$: on $\{w + s < 1\}$, $\overline{\Phi}(w + s) \ge \overline{\Phi}(1) > 0$,
+so that region contributes at most $\overline{\Phi}(1)^{-\alpha} = O(1)$. On
+$\{w + s \ge 1\}$, two-sided Mill's ratio bounds give
+$\overline{\Phi}(w + s)^{-\alpha} \asymp (w + s)^\alpha e^{\alpha(w + s)^2/2}$.
+Completing the square in the Gaussian exponent
+$-\frac{1}{2} w^2 + \frac{\alpha}{2}(w + s)^2 = -\frac{1 - \alpha}{2}(w - \frac{\alpha s}{1 - \alpha})^2 + \frac{\alpha s^2}{2(1 - \alpha)}$
+and integrating over $w \in [1 - s, \infty)$ gives
+\[
+  \frac{\log F_{k, \beta}(\lambda)}{\lambda^2}
+    \;\longrightarrow\; \frac{\alpha}{2(1 - \alpha)}\cdot 2 k^2
+    \;=\; \frac{2 k^3}{\beta - 2k} \;>\; 0.
+\]
+Finally, because $F_{k, \beta}$ is nondecreasing on $[0, \infty)$ (as
+$\overline{\Phi}$ is decreasing) and diverges as $\lambda \to \infty$,
+$F_{k, \beta}(\lambda_n)$ is bounded if and only if $\lambda_n$ is bounded.
+\end{proof}
+
+\begin{proposition}[Four-coupling separation and saddle-decoupled transition at $b_*(\beta)$]\label{prop:four-coupling}
+Part~(4) of Theorem~\ref{thm:main4} holds for every $\beta > 2$, $L_2 \ge 0$,
+$\lvert\rho\rvert \le 1$, and $\lvert\theta\rvert \le 1$.
+\end{proposition}
+
+\begin{proof}
+We establish the four couplings in turn:
+\begin{enumerate}
+  \item \emph{$\chi_2^2$ coupling:} Since $z_2 \mapsto z_2^3$ is odd and
+    $z_1, z_2, z_3$ are independent standard normals, we have
+    $\E[G_{\chi} E_{\chi}] = 0$. Integrating out $z_1$ and $z_3$ gives
+    \[
+      e^{-L_2}\E\bigl[e^{2(G_{\chi} + E_{\chi})}\bigr]
+        = e^{-\rho^2 L_2}\,\frac{1}{\sqrt{1 - 2/\beta}}
+          \int_{\R} \exp\!\left(\sqrt{2 L_2}\rho z_2 + \frac{z_2^2}{\beta}\right)\dd\mu_{\mathrm{G}}(z_2),
+    \]
+    and completing the square in $z_2$ yields
+    $(1 - 2/\beta)^{-1}\exp(\frac{\rho^2 L_2}{1 - 2/\beta} - \rho^2 L_2) = \frac{\beta}{\beta - 2}\exp(\frac{2\rho^2 L_2}{\beta - 2})$.
+  \item \emph{FGM copula:} Because $\int_0^1 (1 - 2v)\dd v = 0$ and
+    $\int_{\R}(1 - 2\Phi(z))\dd\mu_{\mathrm{G}}(z) = 0$, the marginals of
+    $p_\theta(z, v)$ are identically $1$ and $\E[Z] = 0$. Using
+    $\int_{\R} z(1 - 2\Phi(z))\dd\mu_{\mathrm{G}}(z) = -1/\sqrt{\pi}$ and
+    $\int_0^1 (1 - 2v)(-\log(1 - v))\dd v = -\frac{1}{2}$ yields the exact
+    covariance $\frac{\theta}{2\beta\sqrt{\pi}}$. Since
+    $0 \le p_\theta(z, v) \le 2$ everywhere for $\lvert\theta\rvert \le 1$,
+    bounding $p_\theta \le 2$ factorizes the integral to
+    $2\cdot\frac{\beta}{\beta - 2}$.
+  \item \emph{Linear factor threshold:} For $c < (\beta - 2)/2$,
+    $\beta - 2(1 + c) > 0$ so the elementary exponential integral equals
+    $\frac{\beta}{\beta - 2(1 + c)}$; for $c \ge (\beta - 2)/2$, the integrand
+    is bounded below by $\beta > 0$ on $(0, \infty)$, so its Lebesgue integral
+    is $+\infty$.
+  \item \emph{Saddle-decoupled transition:} When $b\sqrt{2 L_2} \le 1$ (in
+    particular when $b = 0$), the entire integration domain lies in $(-\infty, 1]$,
+    where $\overline{\Phi}(z)^{-2/\beta} \le \overline{\Phi}(1)^{-2/\beta}$ gives
+    $\mathcal{S}_{\mathrm{dec}}(\beta, b, L_2) \le \overline{\Phi}(1)^{-2/\beta} e^{-L_2 + \sqrt{2 L_2}} \to 0$.
+    When $b\sqrt{2 L_2} > 1$, split $\mathcal{S}_{\mathrm{dec}}(\beta, b, L_2)$
+    at $z = 1$: the lower piece $(-\infty, 1]$ vanishes by the same bound,
+    while on $[1, b\sqrt{2 L_2}]$, changing variables to $z = u\sqrt{2 L_2}$ and
+    applying Mill's ratio $\overline{\Phi}(z)^{-2/\beta} \asymp z^{2/\beta} e^{z^2/\beta}$
+    shows that the logarithmic exponent of the integrand is
+    $L_2\bigl(-1 + 2u - (1 - 2/\beta) u^2\bigr)$ on $u \in [1/\sqrt{2 L_2}, b]$.
+    This concave quadratic is strictly increasing on $[0, (1 - 2/\beta)^{-1}] \supset [0, 1]$
+    and has its unique root in $[0, 1]$ at
+    \[
+      u_0 \;=\; \frac{1 - \sqrt{2/\beta}}{1 - 2/\beta}
+          \;=\; \frac{1}{1 + \sqrt{2/\beta}} \;=\; b_*(\beta) \in \bigl(\tfrac{1}{2}, 1\bigr).
+    \]
+    Hence for $b < b_*(\beta)$ the exponent on $(-\infty, b]$ is strictly
+    negative, so $\mathcal{S}_{\mathrm{dec}}(\beta, b, L_2) \to 0$. For
+    $b \in (b_*(\beta), 1)$, a positive-measure interval to the left of $b$
+    carries strictly positive exponent, so
+    $\mathcal{S}_{\mathrm{dec}}(\beta, b, L_2) \to +\infty$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main4}]
+Parts~(1) and~(2) are Proposition~\ref{prop:nd-surg}, Part~(3) is
+Proposition~\ref{prop:girsanov}, and Part~(4) is
+Proposition~\ref{prop:four-coupling}.
+\end{proof}
+
+\section{Formal Verification and Independent FLINT/Arb Certificates}
+
+Every numbered theorem, proposition, and lemma in this manuscript
+(Theorems~\ref{thm:main1}--\ref{thm:main4}, Propositions~\ref{prop:bulk-closure},
+\ref{prop:window-embed}, \ref{prop:2f1-variance}, \ref{prop:poly-tail2},
+\ref{prop:spread-extremal}, \ref{prop:whitney-wall}, \ref{prop:holder},
+\ref{prop:rh-hor}, \ref{prop:nd-surg}, \ref{prop:girsanov},
+\ref{prop:four-coupling}, and Lemmas~\ref{lem:two-tail}, \ref{lem:opt-lam},
+\ref{lem:spread-psi}, \ref{lem:bernoulli-b2}) is formally verified end-to-end
+in Lean~4 (\code{leanprover/lean4:v4.36.0}, \code{mathlib4@v4.36.0}) directly
+from standard Mathlib definitions with zero \code{sorry} in proof modules, zero
+custom axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound} only),
+and zero avoidable statement weakenings (see the representation audit in
+\code{lean/DEPARTURES.md}).
+
+The standalone verification repository
+\begin{center}
+  \url{https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse}
+\end{center}
+provides a five-minute referee audit path:
+\begin{itemize}
+  \item \emph{Core definitions:} the modules
+    {\footnotesize\code{lean/MultiscaleBulk/Bulk/Defs.lean}} and\newline
+    {\footnotesize\code{lean/MultiscaleBulk/PaperDefs.lean}} wire
+    every observable directly to Mathlib's \code{riemannZeta}, \code{deriv},
+    \code{RiemannHypothesis}, and \code{gaussianReal}.
+  \item \emph{Headline showcase:} {\footnotesize\code{lean/Headline.lean}}
+    states Theorems~\ref{thm:main1}--\ref{thm:main4} directly in raw Mathlib
+    primitives together with a concrete non-vacuity witness instantiating all
+    four theorems simultaneously.
+  \item \emph{Four disjoint comparator shards:}
+    {\footnotesize\code{lean/StatementBulk.lean}},
+    {\footnotesize\code{lean/StatementSharpWhitney.lean}},\newline
+    {\footnotesize\code{lean/StatementB2Collapse.lean}}, and
+    {\footnotesize\code{lean/StatementObstructions.lean}} map 1-to-1 against
+    every printed result in {\footnotesize\code{lean/INDEX.md}} (19
+    comparator-checked declarations plus 4 headline declarations).
+  \item \emph{Five-kernel continuous integration:}
+    {\footnotesize\code{.github/workflows/verify.yml}} runs unmodified upstream
+    checkers across five independent Lean~4 kernels in three programming
+    languages: C++ ({\footnotesize\code{lake comparator}},
+    {\footnotesize\code{leanchecker}},
+    {\footnotesize\code{leanchecker-paranoid}}), Rust
+    ({\footnotesize\code{nanoda_bin}},
+    {\footnotesize\code{con-ron --verified}}), and Lean
+    ({\footnotesize\code{con-leche --verified}},
+    {\footnotesize\code{lean4lean --fresh Headline}}).
+\end{itemize}
+
+In addition, the self-contained Python script \code{scripts/verify_flint.py}
+independently certifies every numerical constant and comparison benchmark in
+Table~\ref{tab:flint} at both 65-digit and 95-digit FLINT/Arb ball precision
+with 100\% ball overlap and zero floating-point assertions.
+
+\begin{table}[ht]
+\centering
+\caption{Independent 65- and 95-digit FLINT/Arb numerical certificates verified
+by \code{scripts/verify_flint.py} (all 65-/95-digit ball enclosures overlap).
+Here $\lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}}$, $C_2^{\mathrm{L}} = (1 + C_1/\pi)\log\varphi_{\mathrm{g}}$,
+$C_2^*(500)$ is the optimal-$\lambda$ constant of Theorem~\ref{thm:main1}(4),
+$I(10^{-4})$ is the $L^1$-variance excess of Theorem~\ref{thm:main1}(5),
+$\psi_{\max} = \psi(2\sqrt{2})$ and $C_*(1; 1024)$ are from
+Theorem~\ref{thm:main2}(1), $\lambda_{\mathrm{h}}$ and $c_{\mathrm{pos}}$ are
+from Theorem~\ref{thm:main3}(2), $\kappa_{\mathrm{GC}} = \E[\phi(Z)/\overline{\Phi}(Z)]$
+and $r_{\mathrm{FGM}}^{\max} = (2\sqrt{\pi})^{-1}$ are $\beta$-independent
+Tail-1 correlation constants, and $b_*(3)$ is the GUE ($\beta = 3$)
+saddle-decoupling threshold of Theorem~\ref{thm:main4}(4).}
+\label{tab:flint}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Certified Enclosure (95-digit Arb) & Role in Manuscript \\
+\midrule
+$\lambda_{\mathrm{unit}} = 2\log\varphi_{\mathrm{g}}$ & $0.962423650119\ldots$ & Fixed-$\lambda$ baseline (Secs.~\ref{sec:optlam-ref}--\ref{sec:whit-ref}) \\
+$C_2^*(500)$ & $5.3829880625\ldots$ ($14.317\times$ vs.\ $C_2^{\mathrm{L}}$) & Thm.~\ref{thm:main1}(4) compression \\
+$I(10^{-4})$ & $42.19076737\ldots$ & Thm.~\ref{thm:main1}(5) $L^1$-variance excess \\
+$\psi_{\max} = \psi(2\sqrt{2})$ & $[0.5512855984,\; 0.5512855985]$ & Thm.~\ref{thm:main2}(1) spread-clump peak \\
+$C_*(1; 1024)$ & $2.715520357\ldots < e$ & Thm.~\ref{thm:main2}(1) $B_2(e)$ membership \\
+$2(1 + \pi)\cdot 100 - \log 100$ & $823.7133605\ldots$ & Thm.~\ref{thm:main2}(2) ($k{=}1, C_1^{\mathrm{base}}{=}1, B_*{=}100$) \\
+$\lambda_{\mathrm{h}}$ (hole peak) & $0.8335565596\ldots$ & Thm.~\ref{thm:main3}(2) $2/\lambda_{\mathrm{h}} = \log\frac{1+\lambda_{\mathrm{h}}}{1-\lambda_{\mathrm{h}}}$ \\
+$c_{\mathrm{pos}} = g(\lambda_{\mathrm{h}})/2$ & $[0.4113673631,\; 0.4113673633]$ & Thm.~\ref{thm:main3}(2) interior hole peak \\
+$\kappa_{\mathrm{GC}} = \E[\phi(Z)/\overline{\Phi}(Z)]$ & $[0.9031972855,\; 0.9031972857]$ & Thm.~\ref{thm:main4}(3) Girsanov correlation factor \\
+$r_{\mathrm{FGM}}^{\max} = (2\sqrt{\pi})^{-1}$ & $[0.2820947917,\; 0.2820947918]$ & Thm.~\ref{thm:main4}(4) FGM maximum correlation \\
+$b_*(3) = (1 + \sqrt{2/3})^{-1}$ & $[0.5505102572,\; 0.5505102573]$ & Thm.~\ref{thm:main4}(4) GUE saddle threshold \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author conceived the overarching research program, designed and engineered
+the automated research, formal-audit, and multi-kernel verification workflow,
+chose the research direction and publication scope, directed the AI agents, and
+takes responsibility for the release and its formal-verification pipeline.
+Large-language-model agents (Gemini 4 Neon via Antigravity) carried out the
+mathematical derivations, literature and primary-source checks, Lean~4
+formalization, Python/FLINT verification scripts, LaTeX manuscript drafting,
+and isolated adversarial referee audits. The author did not independently
+hand-verify every mathematical proof step on paper; instead, mathematical
+soundness rests on end-to-end machine checking of every numbered result
+directly from standard Mathlib definitions across the five independent Lean~4
+kernels listed in Section~7, whose exact theorem statements can be audited
+directly in the companion Lean~4 specification files
+(\code{lean/MultiscaleBulk/Bulk/Defs.lean},
+\code{lean/MultiscaleBulk/PaperDefs.lean},
+the four \code{lean/Statement*.lean} files, and \code{lean/Headline.lean}).
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

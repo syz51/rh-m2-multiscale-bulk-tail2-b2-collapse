@@ -1,0 +1,16 @@
+{
+  "challenge_module": "StatementObstructions",
+  "solution_module": "SolutionObstructions",
+  "theorem_names": [
+    "MultiscaleBulk.Paper.thm4_near_double_psi_c",
+    "MultiscaleBulk.Paper.thm4_surgical_pair_pinching",
+    "MultiscaleBulk.Paper.thm4_gaussian_copula_girsanov",
+    "MultiscaleBulk.Paper.thm4_four_coupling_separation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

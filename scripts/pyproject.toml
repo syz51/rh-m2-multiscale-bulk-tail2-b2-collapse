@@ -1,0 +1,7 @@
+[project]
+name = "rh-m2-multiscale-bulk-tail2-b2-collapse-verify"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "python-flint>=0.7.0",
+]

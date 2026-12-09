@@ -1,0 +1,16 @@
+{
+  "challenge_module": "StatementSharpWhitney",
+  "solution_module": "SolutionSharpWhitney",
+  "theorem_names": [
+    "MultiscaleBulk.Paper.thm2_spread_clump_psi_max",
+    "MultiscaleBulk.Paper.thm2_spread_clump_extremal",
+    "MultiscaleBulk.Paper.thm2_whitney_jump_linear_wall",
+    "MultiscaleBulk.Paper.thm2_admissible_holder_gue_and_clump"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
