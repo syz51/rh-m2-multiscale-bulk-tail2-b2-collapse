@@ -3,6 +3,7 @@ message: "If you use this preprint, Lean 4 formalization, or FLINT verification 
 type: software
 title: "Multi-Scale Bulk Gonek–Hejhal Bounds, Optimal-λ Tail Compression, Whitney-Jump Scaling, and Sub-Polynomial B₂ Collapse Under the Riemann Hypothesis"
 version: "1.0.0"
+doi: "10.5281/zenodo.24996920"
 date-released: "2026-12-09"
 license: MIT
 repository-code: "https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse"
@@ -13,8 +14,8 @@ authors:
     email: "syzroy@gmail.com"
 abstract: >-
   Assuming the Riemann Hypothesis (RH) alone—with no global zero-spacing, simplicity,
-  or bounded local zero density hypotheses—this paper establishes four sharp structural
-  theorems for the Gonek–Hejhal discrete negative moments J₋ₖ(T): (1) sharp multi-scale
+  or bounded local zero density hypotheses—this paper establishes four structural
+  theorems for the Gonek–Hejhal discrete negative moments J₋ₖ(T): (1) multi-scale
   bulk closure for all k ≥ 1/2 on B_L(C₀, C₁) (O(T) at k = 1), shrinking-window
   embedding, exact two-tail split, and optimal-λ polynomial Tail-2 compression via
   exact ₂F₁ weights and finite L¹-variance; (2) matching spread-clump sharpness
