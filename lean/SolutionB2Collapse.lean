@@ -96,7 +96,7 @@ theorem thm3_no_b2_symmetric_clump_theta :
   refine ⟨MultiscaleBulk.CoreAux.phase_plane_exponent_theta.2.2.1,
     fun _ hr _ _ hδ hu => MultiscaleBulk.Obstructions.symmetricClumpR_ge_stirling_floor hr hδ hu,
     MultiscaleBulk.Obstructions.interior_hole_peak_c_pos,
-    fun {_} hr {_ ε _} hc hLT hr_ge u hu => ?_⟩
+    fun {r} hr {c ε L_T'} hc hLT hr_ge u hu => ?_⟩
   have hcl := (MultiscaleBulk.Obstructions.symmetricClump_embedded_theta_lower_bound hr zero_lt_one hc hLT
     (δ₀ := 1) (γ := 0) (by simp) hr_ge (θ_max := 1) (ε := ε) (by norm_num)).2 u hu
   have hcl' :
