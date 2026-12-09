@@ -99,7 +99,13 @@ theorem thm3_no_b2_symmetric_clump_theta :
     fun {_} hr {_ ε _} hc hLT hr_ge u hu => ?_⟩
   have hcl := (MultiscaleBulk.Obstructions.symmetricClump_embedded_theta_lower_bound hr zero_lt_one hc hLT
     (δ₀ := 1) (γ := 0) (by simp) hr_ge (θ_max := 1) (ε := ε) (by norm_num)).2 u hu
-  simpa using hcl
+  have hcl' :
+      2 * ThetaExp 1 0 1 - 1 * ε -
+          (2 * 1 * (Real.log (Real.sqrt 2 * Real.exp 1) - Real.log c)) / Real.log L_T' ≤
+        (1 * Real.log (symmetricClumpR r 1 u) -
+          1 * (1 + ε) * (2 * (r : ℝ)) * Real.log L_T') /
+          ((2 * (r : ℝ)) * Real.log L_T') := hcl
+  simpa only [one_mul, mul_one] using hcl'
 
 theorem thm3_b2_spread_clump_OT_barrier :
     (∀ {M : ℕ}, 0 < M → spreadClumpC1 M ≤ Real.exp 1) ∧

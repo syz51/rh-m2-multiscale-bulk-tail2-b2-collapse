@@ -70,7 +70,7 @@ Stopping Harper's iteration at escape scale `B_*` cancels `log φ` identically
 `J_{-k}(T; B_Whit(C₀, C₁_base, B_*)) ≤ K₀ C₀^k T L_T^{(k - 1)²} B_*^{-k²} exp(2 k (C₁_base + π) B_*)`. -/
 theorem thm2_whitney_jump_linear_wall {k C₀ C₁_base : ℝ} (hRH : RiemannHypothesis)
     (hk : 0 < k) (hC₀ : 1 ≤ C₀) (hC₁_base : 0 ≤ C₁_base) :
-    (∀ B_star : ℝ, C2OptLam C₁_base lamUnit / (lamUnit / (2 * Real.pi * B_star)) =
+    (∀ B_star : ℝ, C2OptLam C₁_base PaperDefs.lamUnit / (PaperDefs.lamUnit / (2 * Real.pi * B_star)) =
       (C₁_base + Real.pi) * B_star) ∧
     (∃ c₀ B_crit K₀ T₀ : ℝ, 0 < c₀ ∧ 0 < B_crit ∧ 0 < K₀ ∧ 1000 ≤ T₀ ∧
       ∀ T : ℝ, T₀ ≤ T → ∀ B_star : ℝ, B_crit ≤ B_star →

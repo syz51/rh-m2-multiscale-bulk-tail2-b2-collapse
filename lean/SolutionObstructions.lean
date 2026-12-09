@@ -94,7 +94,8 @@ theorem thm4_four_coupling_separation {β L_2 ρ θ : ℝ}
         Tendsto (fun L => saddleDecoupledBulk β b L) atTop atTop)) :=
   ⟨MultiscaleBulk.Obstructions.chi2_coupling_zero_corr_and_exact_blowup hL2 hρ hβ2,
    MultiscaleBulk.Obstructions.fgm_coupling_pos_corr_and_O_T hθ hβ2 hL2,
-   MultiscaleBulk.Obstructions.linear_factor_critical_threshold hβ2,
+   ⟨fun _ hc => (MultiscaleBulk.Obstructions.linear_factor_critical_threshold hβ2).1 hc,
+    fun _ hc => (MultiscaleBulk.Obstructions.linear_factor_critical_threshold hβ2).2 hc⟩,
    MultiscaleBulk.Obstructions.saddle_decoupled_phase_transition hβ2⟩
 
 end

@@ -9,7 +9,7 @@
 | Theorem 1.1(1) / Prop. 2.1 | `MultiscaleBulk.Paper.thm1_multiscale_bulk_closure` | Bulk closure for all $k \ge 1/2$ on $B_{\mathrm{L}}(C_0, C_1)$ ($M_{-k}^{\mathrm{hor}}$ and $J_{-k}^{\mathrm{L}}$) and $O(T)$ at $k = 1$ |
 | Theorem 1.1(2) / Prop. 2.2 | `MultiscaleBulk.Paper.thm1_shrinking_window_embedding` | RH short-interval zero count, Stieltjes embedding $B_{\mathrm{W}}(M_0, C_0, C_H / L_2) \subseteq B_{\mathrm{L}}$, and $J_{-k}^{\mathrm{W}}$ closure |
 | Theorem 1.1(3) / Lem. 2.3 | `MultiscaleBulk.Paper.thm1_exact_two_tail_split` | Exact identity $`J_{-k}(T) = J_{-k}(B_{\mathrm{L}}) + J_{-k}(\mathrm{Tail}_1) + J_{-k}(\mathrm{Tail}_2)`$ |
-| Theorem 1.1(4) / Lem. 3.1 | `MultiscaleBulk.Paper.thm1_opt_lambda_compression` | Unique global minimizer $\lambda_*(C_1) = \log(1 + 2\pi / C_1)$ and logarithmic $C_2^*(C_1)$ bounds |
+| Theorem 1.1(4) / Lem. 3.1 | `MultiscaleBulk.Paper.thm1_opt_lambda_compression` | Unique global minimizer $`\lambda_{\ast}(C_1) = \log(1 + 2\pi / C_1)`$ and logarithmic $`C_2^{\ast}(C_1)`$ bounds |
 | Theorem 1.1(5) / Prop. 3.2 | `MultiscaleBulk.Paper.thm1_weight_2F1_and_L1_variance` | Exact $`{}_2F_1`$ identity for $w_\lambda(u)$, finite $I(\lambda)$ asymptotic, and prime-sum variance bound |
 | Theorem 1.1(6) / Prop. 3.3 | `MultiscaleBulk.Paper.thm1_opt_lambda_poly_tail2` | Optimal $\lambda$ polynomial Tail-2 law $`\log K_{\mathrm{Har}}^{\ast}(C_1; k) \ll_k C_1^{2k}(\log C_1)^8`$ ($A_{\mathrm{Har}}$ independent of $C_1$) |
 

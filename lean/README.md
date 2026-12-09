@@ -12,12 +12,12 @@ This directory contains the self-contained, end-to-end Mathlib-closed Lean 4 for
 
 To keep sandboxed kernel replay and NDJSON proof-closure verification fast and parallelizable, the 19 theorem specifications are partitioned into four disjoint shards:
 
-| Shard | Specification (`by sorry`) | Solution (zero `sorry`) | Comparator Config | Theorems |
+| Shard | Spec (`by sorry`) | Solution | Config | # |
 |---|---|---|---|---|
-| **Shard 1 (Bulk & Optimal $\lambda$)** | [`StatementBulk.lean`](StatementBulk.lean) | [`SolutionBulk.lean`](SolutionBulk.lean) | [`comparator-bulk.json`](comparator-bulk.json) | 6 |
-| **Shard 2 (Sharpness & Whitney)** | [`StatementSharpWhitney.lean`](StatementSharpWhitney.lean) | [`SolutionSharpWhitney.lean`](SolutionSharpWhitney.lean) | [`comparator-sharp-whitney.json`](comparator-sharp-whitney.json) | 4 |
-| **Shard 3 ($B_2$ Collapse & Contrasts)** | [`StatementB2Collapse.lean`](StatementB2Collapse.lean) | [`SolutionB2Collapse.lean`](SolutionB2Collapse.lean) | [`comparator-b2-collapse.json`](comparator-b2-collapse.json) | 5 |
-| **Shard 4 (Tail-1 Obstructions)** | [`StatementObstructions.lean`](StatementObstructions.lean) | [`SolutionObstructions.lean`](SolutionObstructions.lean) | [`comparator-obstructions.json`](comparator-obstructions.json) | 4 |
+| **Shard 1** (Bulk & Opt. $\lambda$) | [`StatementBulk.lean`](StatementBulk.lean) | [`SolutionBulk.lean`](SolutionBulk.lean) | [`comparator-bulk.json`](comparator-bulk.json) | 6 |
+| **Shard 2** (Sharp & Whitney) | [`StatementSharpWhitney.lean`](StatementSharpWhitney.lean) | [`SolutionSharpWhitney.lean`](SolutionSharpWhitney.lean) | [`comparator-sharp-whitney.json`](comparator-sharp-whitney.json) | 4 |
+| **Shard 3** ($B_2$ Collapse) | [`StatementB2Collapse.lean`](StatementB2Collapse.lean) | [`SolutionB2Collapse.lean`](SolutionB2Collapse.lean) | [`comparator-b2-collapse.json`](comparator-b2-collapse.json) | 5 |
+| **Shard 4** (Tail-1 Barriers) | [`StatementObstructions.lean`](StatementObstructions.lean) | [`SolutionObstructions.lean`](SolutionObstructions.lean) | [`comparator-obstructions.json`](comparator-obstructions.json) | 4 |
 
 All four shards are re-exported by [`Solution.lean`](Solution.lean) and unified in [`Headline.lean`](Headline.lean). Axiom footprints are checked in [`VerifyAxioms.lean`](VerifyAxioms.lean).
 

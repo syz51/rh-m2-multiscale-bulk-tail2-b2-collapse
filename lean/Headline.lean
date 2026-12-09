@@ -129,7 +129,7 @@ theorem headline_thm2_sharpness_whitney_holder {k C₀ C₁_base c_GUE L₂ : �
         spreadClumpC1 M' ≤ Real.exp 1 ∧
         ∀ b : ℝ, 0 < b → spreadClumpH M' b / b ≤ C₁)) ∧
     -- (2) Golden-ratio cancellation & T₀-uniform linear Whitney-jump wall
-    ((∀ B_star : ℝ, C2OptLam C₁_base lamUnit / (lamUnit / (2 * Real.pi * B_star)) =
+    ((∀ B_star : ℝ, C2OptLam C₁_base PaperDefs.lamUnit / (PaperDefs.lamUnit / (2 * Real.pi * B_star)) =
         (C₁_base + Real.pi) * B_star) ∧
       (∃ c₀ B_crit K₀ T₀ : ℝ, 0 < c₀ ∧ 0 < B_crit ∧ 0 < K₀ ∧ 1000 ≤ T₀ ∧
         ∀ T : ℝ, T₀ ≤ T → ∀ B_star : ℝ, B_crit ≤ B_star →
