@@ -30,7 +30,8 @@ Assuming the **Riemann Hypothesis (RH) alone**—with no global zero-spacing, si
 | [`lean/README.md`](lean/README.md) | Four-shard comparator architecture, build instructions, and 5-kernel verification details |
 | [`scripts/verify_flint.py`](scripts/verify_flint.py) | Self-contained 65- and 95-digit FLINT/Arb numerical verification suite (Table 2) |
 | [`REFERENCES.md`](REFERENCES.md) | Primary-source verification log for every entry in `paper/references.bib` |
-| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Unmodified upstream 5-kernel, 3-language CI + FLINT + Tectonic workflow |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Unmodified upstream 5-kernel, 3-language Lean 4 CI (`lean/**`-scoped) |
+| [`.github/workflows/verify-paper-flint.yml`](.github/workflows/verify-paper-flint.yml) | FLINT/Arb certificate & Tectonic PDF CI (`paper/**`, `scripts/**`-scoped) |
 
 ---
 
