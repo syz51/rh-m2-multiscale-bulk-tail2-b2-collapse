@@ -1,9 +1,9 @@
 name = "rh-m2-multiscale-bulk-tail2-b2-collapse"
-version = "1.0.0"
+version = "2.0.0"
 defaultTargets = [
-  "SolutionBulk",
-  "SolutionSharpWhitney",
-  "SolutionB2Collapse",
+  "SolutionOptB2",
+  "SolutionShavedHarper",
+  "SolutionWalls",
   "SolutionObstructions",
   "Solution",
   "Headline",
@@ -37,22 +37,22 @@ name = "MicroWindow"
 name = "MultiscaleBulk"
 
 [[lean_lib]]
-name = "StatementBulk"
+name = "StatementOptB2"
 
 [[lean_lib]]
-name = "SolutionBulk"
+name = "SolutionOptB2"
 
 [[lean_lib]]
-name = "StatementSharpWhitney"
+name = "StatementShavedHarper"
 
 [[lean_lib]]
-name = "SolutionSharpWhitney"
+name = "SolutionShavedHarper"
 
 [[lean_lib]]
-name = "StatementB2Collapse"
+name = "StatementWalls"
 
 [[lean_lib]]
-name = "SolutionB2Collapse"
+name = "SolutionWalls"
 
 [[lean_lib]]
 name = "StatementObstructions"

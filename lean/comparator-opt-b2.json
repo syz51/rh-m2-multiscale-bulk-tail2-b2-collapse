@@ -1,0 +1,17 @@
+{
+  "challenge_module": "StatementOptB2",
+  "solution_module": "SolutionOptB2",
+  "theorem_names": [
+    "MultiscaleBulk.Paper.thm1_opt_lambda_b2_closure",
+    "MultiscaleBulk.Paper.thm1_peeled_b2r_and_pair_shell",
+    "MultiscaleBulk.Paper.thm1_b2q_critical_curve",
+    "MultiscaleBulk.Paper.thm1_b2_sharp_theta_gt_one",
+    "MultiscaleBulk.Paper.thm1_growing_C0_ceilings"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

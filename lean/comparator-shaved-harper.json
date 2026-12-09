@@ -1,0 +1,17 @@
+{
+  "challenge_module": "StatementShavedHarper",
+  "solution_module": "SolutionShavedHarper",
+  "theorem_names": [
+    "MultiscaleBulk.Paper.thm2_multiscale_bulk_closure",
+    "MultiscaleBulk.Paper.thm2_shrinking_window_embedding",
+    "MultiscaleBulk.Paper.thm2_shaved_harper_polylog4",
+    "MultiscaleBulk.Paper.thm2_whitney_jump_linear_wall",
+    "MultiscaleBulk.Paper.prop_weight_2F1_and_L1_variance"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
