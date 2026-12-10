@@ -1,6 +1,6 @@
 # Optimal $\lambda$ $B_2(C_0)$ $O(T)$ Closure, Peeled Shells, Shaved $(\log C_1)^4$ Harper Bounds, and Sharpness Examples for Gonek–Hejhal Negative Moments Under the Riemann Hypothesis
 
-[![Verify (5 Kernels · 3 Languages)](https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse/actions/workflows/verify.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24996920.svg)](https://doi.org/10.5281/zenodo.24996920) [![License: MIT / CC-BY-4.0 / Apache-2.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0%20%2F%20Apache--2.0-blue.svg)](LICENSE)
+[![Verify (5 Kernels · 3 Languages)](https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse/actions/workflows/verify.yml/badge.svg)](https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse/actions/workflows/verify.yml) [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24996920-blue.svg)](https://doi.org/10.5281/zenodo.24996920) [![License: MIT / CC-BY-4.0 / Apache-2.0](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--4.0%20%2F%20Apache--2.0-blue.svg)](LICENSE)
 
 **[Read the Paper (PDF)](paper/rh-m2-multiscale-bulk-tail2-b2-collapse.pdf)** · [Zenodo Preprint (Concept DOI)](https://doi.org/10.5281/zenodo.24996920) · [Yizhe Sun](https://orcid.org/0009-0005-6505-5461) (2026)
 
