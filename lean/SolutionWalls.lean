@@ -5,14 +5,15 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import MultiscaleBulk.PaperDefs
 import MultiscaleBulk.ShavedHarper.Main
-import MultiscaleBulk.Obstructions.Main
+import MultiscaleBulk.Obstructions.SpreadClumpExtremal
+import MultiscaleBulk.Obstructions.AdmissibleHolder
 import Mathlib.Tactic
 
 /-!
-# Zero-`sorry` Solution — Shard 3: Check `#10` / Repaired `Adv A`, Close-Pair Wall `Z_pair` & GUE Hölder Gap (`SolutionWalls`)
+# Zero-`sorry` Solution — Shard 3: Sharpness & Obstruction Examples (`SolutionWalls`)
 
-Discharges every Table-A theorem of `StatementWalls.lean` directly from pure Mathlib with zero
-`sorry` and zero custom axioms.
+Discharges every Table-A proposition of `StatementWalls.lean` directly from pure Mathlib with
+zero `sorry` and zero custom axioms.
 -/
 
 set_option autoImplicit false
@@ -26,7 +27,7 @@ namespace MultiscaleBulk.Paper
 
 noncomputable section
 
-theorem thm3_check10_refutation_and_repaired_advA :
+theorem prop_spread_clump_sharpness_and_consistency :
     ((cStarSpread ^ 2 = 8 ∧ 0 < psiMaxSpread ∧
         ∀ c : ℝ, 0 < c →
           (1 / c) * ∫ t in (1 : ℝ)..2, Real.log (1 + c ^ 2 / t ^ 2) = psiSpread c ∧
@@ -40,7 +41,7 @@ theorem thm3_check10_refutation_and_repaired_advA :
         (∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M →
           ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) ≤
             2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ∧
-          ∀ T : ℝ, ¬SpreadAdvA10RH M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
+          ∀ T : ℝ, ¬SpreadClumpAdmissible M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
         Tendsto (fun M : ℕ =>
           (2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) /
             ((M : ℝ) * Real.log (M : ℝ))) atTop (𝓝 (1 - ε))) ∧
@@ -49,23 +50,23 @@ theorem thm3_check10_refutation_and_repaired_advA :
           2 * (M : ℝ) ≤ L_T T / (2 * L_2 T) →
           L_2 T ≤ (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) →
           (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ≤ L_T T →
-          SpreadAdvA10RH M ((2 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
+          SpreadClumpAdmissible M ((2 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
         (∀ {k : ℝ}, 0 ≤ k → k ≤ 1 →
           (∀ M : ℕ, 20 ^ 4 ≤ M → ∀ T : ℝ, 0 ≤ T →
-            repairedAdvAJNeg k ε M T ≤ Real.exp (-ε * ((M : ℝ) * Real.log (M : ℝ))) * T) ∧
-          ∀ T : ℝ, Tendsto (fun M : ℕ => repairedAdvAJNeg k ε M T) atTop (𝓝 0)) ∧
-        (∀ {k C₁ T : ℝ}, 1 < k → 2 + ε < 2 * k → c1RepairedThreshold k ε ≤ C₁ → 0 ≤ T →
-          0 < cAdvRepaired k ε ∧
-          Real.exp (cAdvRepaired k ε * C₁ ^ 2 * Real.log C₁) * T ≤ repairedAdvAJNegC1 k ε C₁ T ∧
-          repairedAdvAJNegC1 k ε C₁ T ≤
-            Real.exp (cAdvRepairedUpperCoeff k * C₁ ^ (2 * k) * (Real.log C₁) ^ 4) * T ∧
-          spreadClumpC1 (repairedAdvAM C₁) ≤ Real.exp 1 ∧
-          ∀ b : ℝ, 0 < b → spreadClumpH (repairedAdvAM C₁) b / b ≤ C₁) ∧
-        (∀ {k : ℝ}, 1 < k →
-          (∀ T : ℝ, 100 ≤ T →
-            2 * (Nat.floor (L_T T / (4 * L_2 T)) : ℝ) ≤ L_T T / (2 * L_2 T)) ∧
+            spreadClumpJNeg k ε M T ≤ Real.exp (-ε * ((M : ℝ) * Real.log (M : ℝ))) * T) ∧
+          ∀ T : ℝ, Tendsto (fun M : ℕ => spreadClumpJNeg k ε M T) atTop (𝓝 0)) ∧
+        (∀ {k C₁ T : ℝ}, 1 < k → 2 + ε < 2 * k → c1SpreadClumpThreshold k ε ≤ C₁ → 0 ≤ T →
+          0 < cSpreadClump k ε ∧
+          Real.exp (cSpreadClump k ε * C₁ ^ 2 * Real.log C₁) * T ≤ spreadClumpJNegC1 k ε C₁ T ∧
+          spreadClumpC1 (spreadClumpM C₁) ≤ Real.exp 1 ∧
+          ∀ b : ℝ, 0 < b → spreadClumpH (spreadClumpM C₁) b / b ≤ C₁) ∧
+        (∀ {k : ℝ}, 1 < k → ε < 2 →
+          (∀ᶠ T : ℝ in atTop,
+            SpreadClumpAdmissible (Nat.floor (L_T T / (4 * L_2 T)))
+              ((2 + ε) * ((Nat.floor (L_T T / (4 * L_2 T)) : ℝ) *
+                Real.log (Nat.floor (L_T T / (4 * L_2 T)) : ℝ))) T) ∧
           Tendsto (fun T : ℝ =>
-            Real.log (repairedAdvAJNeg k ε (Nat.floor (L_T T / (4 * L_2 T))) T / T) / L_T T)
+            Real.log (spreadClumpJNeg k ε (Nat.floor (L_T T / (4 * L_2 T))) T / T) / L_T T)
             atTop (𝓝 (thetaB2Sharp k - ε / 4))))) :=
   ⟨⟨⟨MultiscaleBulk.OptAux.spread_advA_c_star_exact_stationarity.2.1,
      MultiscaleBulk.Obstructions.psiSpread_unique_global_max.2.2,
@@ -81,18 +82,20 @@ theorem thm3_check10_refutation_and_repaired_advA :
       ⟨MultiscaleBulk.ShavedHarper.repaired_spread_advA_satisfies_10rh hε0,
        fun hk0 hk1 => MultiscaleBulk.ShavedHarper.repaired_spread_advA_decays_k_le_one hk0 hk1 hε0,
        fun hk hgap hC₁ hT =>
-         MultiscaleBulk.ShavedHarper.repaired_spread_advA_lower_and_upper_k_gt_one hk hε0 hgap hC₁ hT,
-       fun hk => MultiscaleBulk.ShavedHarper.repaired_spread_advA_sharp_theta_B2 hk hε0⟩⟩⟩
+         let h := MultiscaleBulk.ShavedHarper.repaired_spread_advA_lower_and_upper_k_gt_one hk hε0 hgap hC₁ hT
+         ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2⟩,
+       fun hk hε2 =>
+         MultiscaleBulk.ShavedHarper.repaired_spread_advA_sharp_theta_B2_admissible hk hε0 hε2⟩⟩⟩
 
-theorem thm3_close_pair_wall_10rh {a d : ℝ} (ha : 1 ≤ a) (hd_lo : a / 2 < d) (hd_hi : d ≤ a) :
+theorem prop_close_pair_obstruction {a d : ℝ} (ha : 1 ≤ a) (hd_lo : a / 2 < d) (hd_hi : d ≤ a) :
     0 < cPairWall ∧
     ∃ T₀ : ℝ, 1000 ≤ T₀ ∧ ∀ T : ℝ, T₀ ≤ T →
-      ClosePair10RH a d T ∧
+      ClosePairAdmissible a d T ∧
       cPairWall * T * (L_T T) ^ (2 * d - a) ≤ closePairJNeg a d T ∧
       (a = d → cPairWall * T * (closePairDelta d T)⁻¹ ≤ closePairJNeg a d T) :=
   MultiscaleBulk.ShavedHarper.close_pair_wall_10rh_and_blowup ha hd_lo hd_hi
 
-theorem thm3_beta_repulsion_gue_holder_gap :
+theorem prop_beta_repulsion_gue_holder_gap :
     (∀ {ι : Type} (E : Finset ι) (w : ι → ℝ) {β d p K_p c_N T LT : ℝ},
       1 < p → (∀ i ∈ E, 0 ≤ w i) → 0 < K_p → 0 < c_N → 0 < T → 1 < LT →
       (∑ i ∈ E, (w i) ^ p ≤ K_p * T * LT ^ ((p - 1) ^ 2) * (LT ^ (-d)) ^ (-2 * p)) →

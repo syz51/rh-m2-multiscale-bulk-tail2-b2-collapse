@@ -1,12 +1,11 @@
 name = "rh-m2-multiscale-bulk-tail2-b2-collapse"
-version = "2.0.0"
+version = "3.0.0"
 defaultTargets = [
   "SolutionOptB2",
   "SolutionShavedHarper",
   "SolutionWalls",
-  "SolutionObstructions",
-  "Solution",
   "Headline",
+  "Solution",
 ]
 allowNonModules = true
 
@@ -55,13 +54,7 @@ name = "StatementWalls"
 name = "SolutionWalls"
 
 [[lean_lib]]
-name = "StatementObstructions"
-
-[[lean_lib]]
-name = "SolutionObstructions"
+name = "Headline"
 
 [[lean_lib]]
 name = "Solution"
-
-[[lean_lib]]
-name = "Headline"

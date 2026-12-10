@@ -5,15 +5,15 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import SolutionOptB2
 import SolutionShavedHarper
-import SolutionWalls
-import SolutionObstructions
 
 /-!
-# Five-Minute Referee Showcase — Table A Flagship Theorems (`Headline.lean`)
+# Five-Minute Referee Showcase — Table A Core `riemannZeta` Theorems (`Headline.lean`)
 
-100% pure-Mathlib (`Bucket B = 0`, zero `sorry`, zero custom axioms) Table-A flagship theorems for
-the companion manuscript, strictly segregated from formalized classical/external prerequisites
-(which live in `MultiscaleBulk/KnownExternalInputs.lean` and Table B of `lean/INDEX.md`).
+100% pure-Mathlib (zero `sorry`, zero custom axioms, zero avoidable statement weakenings)
+showcase of the core actual-`riemannZeta` Table-A results in the companion manuscript, strictly
+segregated from formalized classical/external prerequisites (which live in
+`MultiscaleBulk/KnownExternalInputs.lean` and Table B of `lean/INDEX.md`) and from the
+unconditional synthetic sharpness examples of Section 4 (which live in `StatementWalls.lean`).
 
 ## Modeling Conventions
 
@@ -23,37 +23,36 @@ canonical Mathlib primitives with **zero** `Zeta23` or `MultiscaleBulk` zero-sum
   `zeros := {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < ρ.im ∧ ρ.im ≤ 2 * T}`.
 - Multiplicity-weighted discrete negative moment over a bulk subset `S : Set ℂ`:
   `∑ᶠ ρ ∈ zeros ∩ S, ((analyticOrderAt riemannZeta ρ).toNat : ℝ) * ‖deriv riemannZeta ρ‖ ^ (-(2 * k))`.
-- Multiplicity-weighted horizontal shifted negative moment at `δ₀ = 2π / log(T / (2π))`:
-  `∑ᶠ ρ ∈ zeros ∩ S, ((analyticOrderAt riemannZeta ρ).toNat : ℝ) * ‖riemannZeta (((1 / 2 + δ₀ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k))`.
+- Multiplicity-weighted horizontal shifted negative moment at shift `δ > 0`:
+  `∑ᶠ ρ ∈ zeros ∩ S, ((analyticOrderAt riemannZeta ρ).toNat : ℝ) * ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k))`.
 - Dyadic zero count: `Ncount := ∑ᶠ ρ ∈ zeros, ((analyticOrderAt riemannZeta ρ).toNat : ℝ)`.
 
 All bridges between these canonical `finsum` + `analyticOrderAt` expressions and internal helpers
 are kept strictly `private` below.
 
-## Table-A Flagship Exports
+## Table-A Core `riemannZeta` Exports
 1. **`headline_thm1_opt_lambda_b2_closure` (Theorem 1.1):** Optimal-`λ_*` `B₂(C₀)` closure for all
-   `k ∈ (0, 1]` (with `J_{-1}^{B₂} ≪_{C₀} T`, eliminating Tail 2 at `k ≤ 1`), peeled bulk
+   `k ∈ (0, 1]` (with `J_{-1}(T; B₂(C₀)) ≪_{C₀} T`, eliminating Tail 2 at `k ≤ 1`), peeled bulk
    `B₂^{(r)}(C₀)` horizontal and dyadic pair-shell closure (`J_{-1} ≪ T Δ^{-2}`), `B_{2q}(C₀)`
    critical curve `k ≤ q / (2q - 1)`, sharp phase-plane exponent `Θ_{B₂}(k) = max(0, (k - 1)/2)`
    for `k > 1`, and growing `C₀^*(T)` ceilings on `B_L` and `B_2`.
 2. **`headline_thm2_shaved_harper_and_whitney` (Theorem 1.2):** Multi-scale bulk `B_L(C₀, C₁)` and
    shrinking local-density window `B_W(M₀, C₀, C_H / L_2)` all-`k > 0` closures, shaved
    `(log C₁)^4` unweighted-partition optimal-`λ` Harper for `k > 1` with growing-`C₁(T)` ceiling
-   `L_4^{-2/k}`, and `T₀`-uniform stopped Harper linear Whitney-Jump wall on `B_Whit`.
-3. **`headline_thm3_check10_advA_and_pair_wall` (Theorem 1.3):** Spread-clump extremal (`c_* = 2√2`),
-   Check `#10` refutation of `p = e^{-(1 + ε) M log M}` at `b_* = √M`, repaired `10/10`-RH Spread
-   `Adv A` (`p = e^{-(2 + ε) M log M}`, matching `k > 1` `C₁² log C₁` and sharp `Θ_{B₂}(k) = (k - 1)/2`),
-   `10/10`-RH Close-Pair Wall `Z_pair` (`J_{-1} ≫ T L_T^{2d - a}`), and GUE `β = 3` Hölder gap
-   `5 + 2√6 ∈ (9.898, 9.900) > 3`.
-4. **`headline_thm4_tail1_coupling_obstructions` (Theorem 1.4):** Exact `MeasureTheory`
-   Gaussian-copula conditional-shift / Radon–Nikodym exponential tilt law (`r_c^{GC}(β) = 0`) and
-   exact saddle-decoupled `b_*(β) = (1 + √(2/β))⁻¹` phase transition.
+   `L_4^{-2/k}`, and `T₀`-uniform stopped Harper linear Whitney-jump wall on `B_Whit`.
+3. **`headline_prop_b2_quarter_ceiling` (Proposition 2.1):** Optimal-`λ_*` `1/4 * L_T` deterministic
+   ceiling `-log ‖ζ(1/2 + α₀(T) + i γ₀)‖ ≤ (1/4) L_T + O_{C₀}(L_T L_3 / L_2)` on `B₂(C₀)`, halving
+   Littlewood's global `1/2 * L_T` ceiling.
+4. **`headline_prop_discrete_hor_moment_gt_half` (Proposition 2.2):** Multiplicity-weighted
+   discrete horizontal negative moments `M_{-k}^{hor}(T; δ) ≪_k T L_T δ^{-k²}` for all `k > 1/2`
+   across `c_k L_T^{-1/(2k)} L_2^{-1} ≤ δ ≤ 1/2` under RH alone (zero spacing/simplicity
+   hypotheses; discrete zero-sum counterpart to Bui–Florea–Heycock 2026 Theorem 1.3).
 -/
 
 set_option autoImplicit false
 
 open scoped BigOperators Classical Topology
-open Complex Real Finset Filter MeasureTheory Set
+open Complex Real Finset Filter Set
 open MultiscaleBulk.Bulk
 open MultiscaleBulk.PaperDefs
 open MultiscaleBulk.Paper
@@ -105,6 +104,17 @@ private lemma finsum_M_hor_subset_eq (k T δ : ℝ) (S : Set ℂ) :
       M_hor_subset k T δ S :=
   finsum_filter_zeros_eq_toFinset_sum T S
     (fun ρ => ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k)))
+
+private lemma finsum_M_hor_total_eq (k T δ : ℝ) :
+    (∑ᶠ ρ ∈ {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < ρ.im ∧ ρ.im ≤ 2 * T},
+        ((analyticOrderAt riemannZeta ρ).toNat : ℝ) *
+          ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k))) =
+      M_hor_total k T δ := by
+  rw [← zerosIn_eq_raw T (2 * T),
+    finsum_mem_eq_finite_toFinset_sum _ (Zeta23.zerosIn_finite T (2 * T))]
+  unfold M_hor_total M_hor_subset zerosFinset
+  simp only [Set.mem_univ, Finset.filter_true]
+  rfl
 
 private lemma peeled_pair_shell_set_eq (T C₀ Δ : ℝ) :
     {ρ₀ ∈ B_2_peeled T 1 C₀ |
@@ -328,107 +338,54 @@ theorem headline_thm2_shaved_harper_and_whitney (hRH : RiemannHypothesis) :
     refine ⟨c₀, B_crit, K₀, T₀, hc₀, hBc, hK₀, hT₀, fun T hT B_star hB hBhi => ?_⟩
     simpa only [finsum_J_neg_subset_eq, MultiscaleBulk.Bulk.L_T] using hbd T hT B_star hB hBhi
 
-/-! ## Theorem 1.3 — Check `#10` / Repaired `Adv A`, Close-Pair Wall `Z_pair` & GUE Hölder Gap -/
+/-! ## Proposition 2.1 — Optimal-`λ_*` `1/4 * L_T` Deterministic Ceiling on `B₂(C₀)` -/
 
-theorem headline_thm3_check10_advA_and_pair_wall :
-    -- (1) Spread-clump extremal, Check #10 refutation & repaired 10/10-RH Spread Adv A
-    (((cStarSpread ^ 2 = 8 ∧ 0 < psiMaxSpread ∧
-          ∀ c : ℝ, 0 < c →
-            (1 / c) * ∫ t in (1 : ℝ)..2, Real.log (1 + c ^ 2 / t ^ 2) = psiSpread c ∧
-            psiSpread c ≤ psiMaxSpread ∧
-            (c ≠ cStarSpread → psiSpread c < psiMaxSpread)) ∧
-        (∀ {M : ℕ}, 2 ≤ M →
-          spreadClumpC1 M ≤ Real.exp 1 ∧
-          (∀ b : ℝ, 0 < b → spreadClumpH M b / b ≤ psiMaxSpread * Real.sqrt (M : ℝ)) ∧
-          (M : ℝ) * Real.log (M : ℝ) - (4 * Real.log 2) * (M : ℝ) - 3 ≤ spreadClumpDeltaW0 M)) ∧
-      ((∀ {ε : ℝ}, 0 < ε → ε < 1 →
-          (∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M →
-            ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) ≤
-              2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ∧
-            ∀ T : ℝ, ¬SpreadAdvA10RH M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
-          Tendsto (fun M : ℕ =>
-            (2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) /
-              ((M : ℝ) * Real.log (M : ℝ))) atTop (𝓝 (1 - ε))) ∧
-        (∀ {ε : ℝ}, 0 < ε →
-          (∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M → ∀ T : ℝ, 1000 ≤ T →
-            2 * (M : ℝ) ≤ L_T T / (2 * L_2 T) →
-            L_2 T ≤ (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) →
-            (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ≤ L_T T →
-            SpreadAdvA10RH M ((2 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
-          (∀ {k : ℝ}, 0 ≤ k → k ≤ 1 →
-            (∀ M : ℕ, 20 ^ 4 ≤ M → ∀ T : ℝ, 0 ≤ T →
-              repairedAdvAJNeg k ε M T ≤ Real.exp (-ε * ((M : ℝ) * Real.log (M : ℝ))) * T) ∧
-            ∀ T : ℝ, Tendsto (fun M : ℕ => repairedAdvAJNeg k ε M T) atTop (𝓝 0)) ∧
-          (∀ {k C₁ T : ℝ}, 1 < k → 2 + ε < 2 * k → c1RepairedThreshold k ε ≤ C₁ → 0 ≤ T →
-            0 < cAdvRepaired k ε ∧
-            Real.exp (cAdvRepaired k ε * C₁ ^ 2 * Real.log C₁) * T ≤ repairedAdvAJNegC1 k ε C₁ T ∧
-            repairedAdvAJNegC1 k ε C₁ T ≤
-              Real.exp (cAdvRepairedUpperCoeff k * C₁ ^ (2 * k) * (Real.log C₁) ^ 4) * T ∧
-            spreadClumpC1 (repairedAdvAM C₁) ≤ Real.exp 1 ∧
-            ∀ b : ℝ, 0 < b → spreadClumpH (repairedAdvAM C₁) b / b ≤ C₁) ∧
-          (∀ {k : ℝ}, 1 < k →
-            (∀ T : ℝ, 100 ≤ T →
-              2 * (Nat.floor (L_T T / (4 * L_2 T)) : ℝ) ≤ L_T T / (2 * L_2 T)) ∧
-            Tendsto (fun T : ℝ =>
-              Real.log (repairedAdvAJNeg k ε (Nat.floor (L_T T / (4 * L_2 T))) T / T) / L_T T)
-              atTop (𝓝 (thetaB2Sharp k - ε / 4)))))) ∧
-    -- (2) 10/10-RH Close-Pair Wall Z_pair & β-repulsion / GUE β = 3 Hölder gap 5 + 2√6 > 3
-    ((∀ {a d : ℝ}, 1 ≤ a → a / 2 < d → d ≤ a →
-        0 < cPairWall ∧
-        ∃ T₀ : ℝ, 1000 ≤ T₀ ∧ ∀ T : ℝ, T₀ ≤ T →
-          ClosePair10RH a d T ∧
-          cPairWall * T * (L_T T) ^ (2 * d - a) ≤ closePairJNeg a d T ∧
-          (a = d → cPairWall * T * (closePairDelta d T)⁻¹ ≤ closePairJNeg a d T)) ∧
-      (∀ {ι : Type} (E : Finset ι) (w : ι → ℝ) {β d p K_p c_N T LT : ℝ},
-        1 < p → (∀ i ∈ E, 0 ≤ w i) → 0 < K_p → 0 < c_N → 0 < T → 1 < LT →
-        (∑ i ∈ E, (w i) ^ p ≤ K_p * T * LT ^ ((p - 1) ^ 2) * (LT ^ (-d)) ^ (-2 * p)) →
-        ((E.card : ℝ) ≤ c_N * T * LT * (LT ^ (-d)) ^ β) →
-        ∑ i ∈ E, w i ≤ K_p ^ (1 / p) * c_N ^ (1 - 1 / p) * T * LT ^ pairHolderNetExp p β d) ∧
-      (∀ {β d : ℝ}, 2 < β → 0 < d →
-        (d ≤ pairHolderDCrit β → ∀ p : ℝ, 1 < p → 0 ≤ pairHolderNetExp p β d) ∧
-        (pairHolderDCrit β < d →
-          1 < Real.sqrt (d * β) ∧ pairHolderNetExp (Real.sqrt (d * β)) β d < 0)) ∧
-      (pairHolderDCrit 3 = 5 + 2 * Real.sqrt 6 ∧
-        (9.898 : ℝ) < pairHolderDCrit 3 ∧ pairHolderDCrit 3 < (9.900 : ℝ) ∧
-        (3 : ℝ) < pairHolderDCrit 3)) :=
-  ⟨thm3_check10_refutation_and_repaired_advA,
-   ⟨fun ha hd_lo hd_hi => thm3_close_pair_wall_10rh ha hd_lo hd_hi,
-    thm3_beta_repulsion_gue_holder_gap.1,
-    thm3_beta_repulsion_gue_holder_gap.2.1,
-    thm3_beta_repulsion_gue_holder_gap.2.2⟩⟩
+theorem headline_prop_b2_quarter_ceiling {C₀ : ℝ} (hC₀ : 2 ≤ C₀) :
+    ∃ C_ceil T₀ : ℝ, 0 < C_ceil ∧ 1000 ≤ T₀ ∧
+      ∀ {T : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        ∀ {ρ₀ : ℂ}, ρ₀ ∈ B_2 T C₀ → T ≤ ρ₀.im → ρ₀.im ≤ 2 * T →
+          let L_T : ℝ := Real.log (T / (2 * Real.pi))
+          let L_2 : ℝ := Real.log (Real.log T)
+          let L_3 : ℝ := Real.log (Real.log (Real.log T))
+          let δ₀ : ℝ := 2 * Real.pi / L_T
+          Real.log (‖riemannZeta (((1 / 2 + δ₀ : ℝ) : ℂ) + (ρ₀.im : ℂ) * Complex.I)‖⁻¹) ≤
+            (1 / 4 : ℝ) * L_T + C_ceil * (L_T * L_3 / L_2) := by
+  obtain ⟨C_ceil, T₀, hCc, hT₀, hbd⟩ := prop_b2_quarter_ceiling hC₀
+  refine ⟨C_ceil, T₀, hCc, hT₀, fun {T} hRH hT {ρ₀} hB2 hlo hhi => ?_⟩
+  simpa only [MicroWindow.SeamC.W_delta, MultiscaleBulk.Bulk.alpha0,
+    MultiscaleBulk.Bulk.L_T, MultiscaleBulk.Bulk.L_2, MultiscaleBulk.Bulk.L_3] using
+    hbd hRH hT hB2 hlo hhi
 
-/-! ## Theorem 1.4 — Substantive Tail-1 Coupling Obstructions -/
+/-! ## Proposition 2.2 — Multiplicity-Weighted Discrete Horizontal Moments (`k > 1/2`) -/
 
-theorem headline_thm4_tail1_coupling_obstructions :
-    -- (1) Exact Gaussian-copula conditional-shift / Radon–Nikodym exponential tilt & r_c^{GC}(β) = 0
-    (∀ {β k L_2 ρ : ℝ}, 2 < β → 0 < k → 2 * k < β → 0 ≤ L_2 → |ρ| ≤ 1 →
-      (∫ p, Real.exp (2 * k * (G_gc L_2 ρ p + E_gc β p)) ∂(stdGauss.prod stdGauss)) /
-        (∫ p, Real.exp (2 * k * G_gc L_2 ρ p) ∂(stdGauss.prod stdGauss)) =
-        condShiftF k β (ρ * Real.sqrt L_2) ∧
-      Tendsto (fun lam => Real.log (condShiftF k β lam) / lam ^ 2)
-        atTop (𝓝 (2 * k ^ 3 / (β - 2 * k))) ∧
-      (∀ lam : ℕ → ℝ, (∀ n, 0 ≤ lam n) →
-        ((∃ M : ℝ, ∀ n, condShiftF k β (lam n) ≤ M) ↔ (∃ C : ℝ, ∀ n, lam n ≤ C)))) ∧
-    -- (2) Saddle-decoupled b_*(β) phase transition
-    (∀ {β : ℝ}, 2 < β →
-      (∀ b : ℝ, 0 ≤ b → b < bStar β →
-        Tendsto (fun L => saddleDecoupledBulk β b L) atTop (𝓝 0)) ∧
-      (∀ b : ℝ, bStar β < b → b < 1 →
-        Tendsto (fun L => saddleDecoupledBulk β b L) atTop atTop)) :=
-  ⟨fun hβ2 hk hβ2k hL2 hρ => thm4_gaussian_copula_conditional_shift hβ2 hk hβ2k hL2 hρ,
-   fun hβ => thm4_saddle_decoupled_transition hβ⟩
+theorem headline_prop_discrete_hor_moment_gt_half {k : ℝ} (hk : 1 / 2 < k) :
+    ∃ c_k K_hor T₀ : ℝ, 1 ≤ c_k ∧ 0 < K_hor ∧ 1000 ≤ T₀ ∧
+      ∀ {T δ : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        let L_T : ℝ := Real.log (T / (2 * Real.pi))
+        let L_2 : ℝ := Real.log (Real.log T)
+        let zeros : Set ℂ :=
+          {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < ρ.im ∧ ρ.im ≤ 2 * T}
+        c_k * L_T ^ (-(1 / (2 * k))) * L_2 ^ (-(1 : ℝ)) ≤ δ → δ ≤ 1 / 2 →
+        ∑ᶠ ρ ∈ zeros,
+          ((analyticOrderAt riemannZeta ρ).toNat : ℝ) *
+            ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k)) ≤
+          K_hor * T * L_T * δ ^ (-(k ^ 2)) := by
+  obtain ⟨c_k, K_hor, T₀, hck, hK, hT₀, hbd⟩ := prop_discrete_hor_moment_gt_half hk
+  refine ⟨c_k, K_hor, T₀, hck, hK, hT₀, fun {T δ} hRH hT hδlo hδhi => ?_⟩
+  simpa only [finsum_M_hor_total_eq, MultiscaleBulk.Bulk.L_T, MultiscaleBulk.Bulk.L_2] using
+    hbd hRH hT hδlo hδhi
 
 end
 
 /-! ## Concrete Non-Vacuity Witness (Zero Discarded Conclusions) -/
 
-/-- Concrete non-vacuity witness simultaneously instantiating all four Table-A flagship theorems
-at the rich bulk threshold `C₀ = 200` (matching Remark 4.4's empirical 99.31% coverage) while
-preserving genuine conclusions (zero discarded conclusions):
+/-- Concrete non-vacuity witness simultaneously instantiating all four Table-A core `riemannZeta`
+exports at the rich bulk threshold `C₀ = 200` (matching Remark 4.4's empirical 99.31% coverage)
+while preserving genuine conclusions (zero discarded conclusions):
 - Theorem 1.1: `k = 1, C₀ = 200` `O(T)` Tail-2 elimination in canonical `finsum` + `analyticOrderAt`;
 - Theorem 1.2: `k = 2, C₀ = 200` shaved `(log C₁)^4` unweighted-partition Harper bound;
-- Theorem 1.3: `c_*² = 8` and GUE `β = 3` Hölder gap `5 + 2√6 > 3`;
-- Theorem 1.4: exact Gaussian-copula conditional-shift identity at `β = 3, k = 1, L_2 = 4, ρ = 1/2`,
+- Proposition 2.1: `C₀ = 200` optimal-`λ_*` `(1/4) L_T` ceiling on `B₂(200)`;
+- Proposition 2.2: `k = 1` multiplicity-weighted discrete horizontal moment across `δ ≥ c₁ L_T^{-1/2} L_2^{-1}`,
   plus dyadic `Ncount` bridge check. -/
 example (hRH : RiemannHypothesis) :
     (∃ K_B2 T₀ : ℝ, 0 < K_B2 ∧ 1000 ≤ T₀ ∧
@@ -449,19 +406,33 @@ example (hRH : RiemannHypothesis) :
             ((analyticOrderAt riemannZeta ρ).toNat : ℝ) * ‖deriv riemannZeta ρ‖ ^ (-(2 * (2 : ℝ))) ≤
             (200 : ℝ) ^ (2 : ℝ) * Real.exp (A_sh * C₁ ^ (2 * (2 : ℝ)) * (Real.log C₁) ^ 4) *
               T * L_T ^ (((2 : ℝ) - 1) ^ 2)) ∧
-    (cStarSpread ^ 2 = 8 ∧ pairHolderDCrit 3 = 5 + 2 * Real.sqrt 6) ∧
-    ((∫ p, Real.exp (2 * (1 : ℝ) * (G_gc 4 (1 / 2) p + E_gc 3 p)) ∂(stdGauss.prod stdGauss)) /
-      (∫ p, Real.exp (2 * (1 : ℝ) * G_gc 4 (1 / 2) p) ∂(stdGauss.prod stdGauss)) =
-      condShiftF 1 3 ((1 / 2 : ℝ) * Real.sqrt 4)) ∧
+    (∃ C_ceil T₀ : ℝ, 0 < C_ceil ∧ 1000 ≤ T₀ ∧
+      ∀ {T : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        ∀ {ρ₀ : ℂ}, ρ₀ ∈ B_2 T 200 → T ≤ ρ₀.im → ρ₀.im ≤ 2 * T →
+          let L_T : ℝ := Real.log (T / (2 * Real.pi))
+          let L_2 : ℝ := Real.log (Real.log T)
+          let L_3 : ℝ := Real.log (Real.log (Real.log T))
+          let δ₀ : ℝ := 2 * Real.pi / L_T
+          Real.log (‖riemannZeta (((1 / 2 + δ₀ : ℝ) : ℂ) + (ρ₀.im : ℂ) * Complex.I)‖⁻¹) ≤
+            (1 / 4 : ℝ) * L_T + C_ceil * (L_T * L_3 / L_2)) ∧
+    (∃ c_1 K_hor T₀ : ℝ, 1 ≤ c_1 ∧ 0 < K_hor ∧ 1000 ≤ T₀ ∧
+      ∀ {T δ : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        let L_T : ℝ := Real.log (T / (2 * Real.pi))
+        let L_2 : ℝ := Real.log (Real.log T)
+        let zeros : Set ℂ :=
+          {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < ρ.im ∧ ρ.im ≤ 2 * T}
+        c_1 * L_T ^ (-(1 / (2 * (1 : ℝ)))) * L_2 ^ (-(1 : ℝ)) ≤ δ → δ ≤ 1 / 2 →
+        ∑ᶠ ρ ∈ zeros,
+          ((analyticOrderAt riemannZeta ρ).toNat : ℝ) *
+            ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * (1 : ℝ))) ≤
+          K_hor * T * L_T * δ ^ (-((1 : ℝ) ^ 2))) ∧
     ((∑ᶠ ρ ∈ {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ 1000 < ρ.im ∧ ρ.im ≤ 2000},
         ((analyticOrderAt riemannZeta ρ).toNat : ℝ)) =
       (Zeta23.Ncount 1000 2000 : ℝ)) := by
   have h1 := (headline_thm1_opt_lambda_b2_closure hRH).1 (k := 1) (C₀ := 200) one_pos le_rfl (by norm_num)
   have h2 := (headline_thm2_shaved_harper_and_whitney hRH).2.1.1 (k := 2) (C₀ := 200) (by norm_num) (by norm_num)
-  have h3 := headline_thm3_check10_advA_and_pair_wall
-  have h4 := (headline_thm4_tail1_coupling_obstructions).1
-    (β := 3) (k := 1) (L_2 := 4) (ρ := 1 / 2)
-    (by norm_num) one_pos (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨h1, h2, ⟨h3.1.1.1.1, h3.2.2.2.2.1⟩, h4.1, finsum_Ncount_eq_cast 1000 2000⟩
+  have h3 := headline_prop_b2_quarter_ceiling (C₀ := 200) (by norm_num)
+  have h4 := headline_prop_discrete_hor_moment_gt_half (k := 1) (by norm_num)
+  exact ⟨h1, h2, h3, h4, finsum_Ncount_eq_cast 1000 2000⟩
 
 end MultiscaleBulk.Headline

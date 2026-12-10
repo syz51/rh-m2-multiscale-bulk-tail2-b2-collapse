@@ -2,9 +2,9 @@
   "challenge_module": "StatementWalls",
   "solution_module": "SolutionWalls",
   "theorem_names": [
-    "MultiscaleBulk.Paper.thm3_check10_refutation_and_repaired_advA",
-    "MultiscaleBulk.Paper.thm3_close_pair_wall_10rh",
-    "MultiscaleBulk.Paper.thm3_beta_repulsion_gue_holder_gap"
+    "MultiscaleBulk.Paper.prop_spread_clump_sharpness_and_consistency",
+    "MultiscaleBulk.Paper.prop_close_pair_obstruction",
+    "MultiscaleBulk.Paper.prop_beta_repulsion_gue_holder_gap"
   ],
   "permitted_axioms": [
     "propext",

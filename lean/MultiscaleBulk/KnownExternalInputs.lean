@@ -6,31 +6,32 @@ SPDX-License-Identifier: Apache-2.0
 import MultiscaleBulk.Bulk.Main
 import MultiscaleBulk.B2Collapse.Main
 import MultiscaleBulk.OptLambdaHarper.Main
-import MultiscaleBulk.OptB2Closure.OptLambdaCeiling
 
 /-!
 # Table B — Known / Classical Prerequisites Formalized from Mathlib (`KnownExternalInputs`)
 
-Strict Two-Table Separation: this module collects all five classical or companion-paper
+Strict Two-Table Separation: this module collects the three genuinely classical or companion-paper
 prerequisites that are proved end-to-end from standard Mathlib definitions for self-contained
 machine verification, while keeping them **completely excluded** from Table A (`Headline.lean`,
 `Statement*.lean`, and `comparator-*.json`) so they are never counted as novel theorems:
 
-1. **Littlewood (1924) / RH Deterministic Ceiling on `B₂(C₀)`** (`known_littlewood_b2_ceiling`):
-   `W_delta (α₀(T)) ρ₀.im ≤ (1/4) L_T + C_ceil (L_T L_3 / L_2)` on `B₂(C₀)` under RH.
-2. **Littlewood (1924) / Carneiro–Chandee–Milinovich (2013) Short-Interval Zero Count**
+1. **Littlewood (1924) / Carneiro–Chandee–Milinovich (2013) Short-Interval Zero Count**
    (`known_ccm_short_interval_zero_count`):
    `|N(t, t + h) - (h / (2π)) L_T| ≤ C_CCM (L_T / L_2)` for `t ∈ [T/2, 3T]`, `h ∈ [0, 1]`.
-3. **Bui–Florea–Heycock (2026) Theorem 1.3 Horizontal Negative Moments (`k > 1/2`)**
-   (`known_bfh_thm13_horizontal_moment`):
-   `M_{-k}^{hor}(T; δ) ≤ K_hor * T * L_T * δ^{-k²}` for `c_k L_T^{-1/(2k)} L_2^{-1} ≤ δ ≤ 1/2`.
-4. **Companion Paper II (`Sun2026MicroWindow`, Zenodo `10.5281/zenodo.24990953` `v1.2.0`) `k = 1/2`
-   Micro-Window Horizontal Bridge** (`known_companion_khalf_micro_window_bridge`):
+2. **Companion Paper II (`Sun2026MicroWindow`, Zenodo `10.5281/zenodo.24990953` `v1.2.0` /
+   `PALOMAR-2026-12-09-000044`) `k = 1/2` Micro-Window Horizontal Bridge**
+   (`known_companion_khalf_micro_window_bridge`):
    `M_{-1/2}^{hor}(T; δ) ≤ K_hor * T * L_T * δ^{-1/4}` for `c / L_T ≤ δ ≤ 1/2`.
-5. **BFH Lemma 2.1 General-`λ` Majorant & v1 `(log C₁)^8` Harper/BFM Base Bounds**
+3. **BFH (2026, Lem. 2.1) General-`λ` Majorant & Weighted-Partition `(log C₁)^8` Harper/BFM Base Bounds**
    (`known_harper_bfm_base_inputs`):
-   general-`λ` prime-sum majorant on `B_Whit` and the v1 `(log C₁)^8` optimal-`λ` Harper baseline
-   (shaved to `(log C₁)^4` in Table A Theorem 1.2(2)).
+   general-`λ` prime-sum majorant on `B_Whit` and the weighted-partition `(log C₁)^8` optimal-`λ`
+   Harper baseline (shaved to `(log C₁)^4` in Table A Theorem 1.2(2)).
+
+Note: The optimal-`λ_*` `1/4 * L_T` ceiling on `B₂(C₀)` (`prop_b2_quarter_ceiling`, halving
+Littlewood's global `1/2 * L_T` bound) and the multiplicity-weighted discrete `k > 1/2` horizontal
+negative moment (`prop_discrete_hor_moment_gt_half`, discrete zero-sum counterpart to BFH 2026
+Theorem 1.3's continuous `t`-integral) are our own substantive propositions and therefore live in
+**Table A** (`StatementOptB2.lean` / `Headline.lean`).
 -/
 
 set_option autoImplicit false
@@ -40,7 +41,6 @@ open Complex Real Set
 open MultiscaleBulk.Bulk
 open MultiscaleBulk.B2Collapse
 open MultiscaleBulk.OptLambdaHarper
-open MultiscaleBulk.OptB2Closure
 open MicroWindow.SeamC (W_delta)
 open MultiscaleBulk.OptAux (C2OptLam)
 open HardGapBarrier1.HadamardBFH (ccPrimeSum)
@@ -89,18 +89,7 @@ private lemma known_finsum_J_neg_subset_eq (k T : ℝ) (S : Set ℂ) :
   ext ρ
   simp [zerosFinset, known_zerosIn_eq_raw, Set.Finite.mem_toFinset]
 
-/-- **Table B.1 (Known; Littlewood 1924 / RH Deterministic Ceiling on `B₂(C₀)`):**
-`W_delta (α₀(T)) ρ₀.im ≤ (1/4) L_T + O_{C₀}(L_T L_3 / L_2)` on `B₂(C₀)` under RH. -/
-theorem known_littlewood_b2_ceiling {C₀ : ℝ} (hC₀ : 2 ≤ C₀) :
-    ∃ C_ceil T₀ : ℝ, 0 < C_ceil ∧ 1000 ≤ T₀ ∧
-      ∀ {T : ℝ}, RiemannHypothesis → T₀ ≤ T →
-        ∀ {ρ₀ : ℂ}, ρ₀ ∈ B_2 T C₀ → T ≤ ρ₀.im → ρ₀.im ≤ 2 * T →
-          W_delta (alpha0 T) ρ₀.im ≤
-            (1 / 4 : ℝ) * Real.log (T / (2 * Real.pi)) +
-              C_ceil * (Real.log (T / (2 * Real.pi)) * L_3 T / Real.log (Real.log T)) :=
-  W_delta_ceiling_B2 hC₀
-
-/-- **Table B.2 (Known; Littlewood 1924 / Carneiro–Chandee–Milinovich 2013):**
+/-- **Table B.1 (Known; Littlewood 1924 / Carneiro–Chandee–Milinovich 2013):**
 RH short-interval zero count `|N(t, t + h) - (h / (2π)) L_T| ≤ C_CCM (L_T / L_2)` stated directly
 in canonical Mathlib `finsum` + `analyticOrderAt`. -/
 theorem known_ccm_short_interval_zero_count :
@@ -118,27 +107,7 @@ theorem known_ccm_short_interval_zero_count :
   simpa only [known_finsum_Ncount_eq_cast, MultiscaleBulk.Bulk.L_T, MultiscaleBulk.Bulk.L_2] using
     hbd hRH hT htlo hthi hh0 hh1
 
-/-- **Table B.3 (Known; Bui–Florea–Heycock 2026 Theorem 1.3, `k > 1/2`):**
-RH discrete horizontal negative moment `M_{-k}^{hor}(T; δ) ≤ K_hor * T * L_T * δ^{-k²}` for
-`c_k L_T^{-1/(2k)} L_2^{-1} ≤ δ ≤ 1/2`. -/
-theorem known_bfh_thm13_horizontal_moment {k : ℝ} (hk : 1 / 2 < k) :
-    ∃ c_k K_hor T₀ : ℝ, 1 ≤ c_k ∧ 0 < K_hor ∧ 1000 ≤ T₀ ∧
-      ∀ {T δ : ℝ}, RiemannHypothesis → T₀ ≤ T →
-        let L_T : ℝ := Real.log (T / (2 * Real.pi))
-        let L_2 : ℝ := Real.log (Real.log T)
-        let zeros : Set ℂ :=
-          {ρ : ℂ | riemannZeta ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1 ∧ T < ρ.im ∧ ρ.im ≤ 2 * T}
-        c_k * L_T ^ (-(1 / (2 * k))) * L_2 ^ (-(1 : ℝ)) ≤ δ → δ ≤ 1 / 2 →
-        ∑ᶠ ρ ∈ zeros,
-          ((analyticOrderAt riemannZeta ρ).toNat : ℝ) *
-            ‖riemannZeta (((1 / 2 + δ : ℝ) : ℂ) + (ρ.im : ℂ) * Complex.I)‖ ^ (-(2 * k)) ≤
-          K_hor * T * L_T * δ ^ (-(k ^ 2)) := by
-  obtain ⟨c_k, K_hor, T₀, hck, hK, hT₀, hbd⟩ := M_hor_total_bfh_thm13 hk
-  refine ⟨c_k, K_hor, T₀, hck, hK, hT₀, fun {T δ} hRH hT hδlo hδhi => ?_⟩
-  simpa only [known_finsum_M_hor_total_eq, MultiscaleBulk.Bulk.L_T, MultiscaleBulk.Bulk.L_2] using
-    hbd hRH hT hδlo hδhi
-
-/-- **Table B.4 (Known External; Companion Paper II `Sun2026MicroWindow`, `k = 1/2`):**
+/-- **Table B.2 (Known External; Companion Paper II `Sun2026MicroWindow`, `k = 1/2`):**
 RH discrete horizontal negative moment at `k = 1/2` across `c / L_T ≤ δ ≤ 1/2`, strictly
 segregated from Table A. -/
 theorem known_companion_khalf_micro_window_bridge {c : ℝ} (hc : 0 < c) :
@@ -158,9 +127,9 @@ theorem known_companion_khalf_micro_window_bridge {c : ℝ} (hc : 0 < c) :
   rw [← known_finsum_M_hor_total_eq (1 / 2) T δ] at h1
   simpa only [show -(2 * (1 / 2 : ℝ)) = -(1 : ℝ) by norm_num, MultiscaleBulk.Bulk.L_T] using h1
 
-/-- **Table B.5 (Known; BFH Lemma 2.1 General-`λ` Majorant & v1 `(log C₁)^8` Harper/BFM Base):**
-General-`λ` BFH Lemma 2.1 majorant on `B_Whit` and v1 `(log C₁)^8` optimal-`λ` Harper baseline
-(shaved to `(log C₁)^4` in Table A Theorem 1.2(2)). -/
+/-- **Table B.3 (Known; BFH 2026 Lemma 2.1 General-`λ` Majorant & Weighted-Partition `(log C₁)^8` Harper/BFM Base):**
+General-`λ` BFH Lemma 2.1 majorant on `B_Whit` and weighted-partition `(log C₁)^8` optimal-`λ` Harper
+baseline (shaved to `(log C₁)^4` in Table A Theorem 1.2(2)). -/
 theorem known_harper_bfm_base_inputs :
     (∃ C_M : ℝ, 0 < C_M ∧
       ∀ {T C₀' C₁_base B_star lam β : ℝ} {ρ₀ : ℂ}, RiemannHypothesis →

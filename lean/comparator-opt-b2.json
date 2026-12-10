@@ -2,6 +2,8 @@
   "challenge_module": "StatementOptB2",
   "solution_module": "SolutionOptB2",
   "theorem_names": [
+    "MultiscaleBulk.Paper.prop_b2_quarter_ceiling",
+    "MultiscaleBulk.Paper.prop_discrete_hor_moment_gt_half",
     "MultiscaleBulk.Paper.thm1_opt_lambda_b2_closure",
     "MultiscaleBulk.Paper.thm1_peeled_b2r_and_pair_shell",
     "MultiscaleBulk.Paper.thm1_b2q_critical_curve",

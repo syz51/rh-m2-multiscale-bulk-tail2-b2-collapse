@@ -133,28 +133,25 @@ theorem spreadClump_deltaW_bStar_asymptotics {M : ℕ} (hM : 2 ≤ M) :
     exact Real.log_le_log (by positivity) ((div_le_div_iff₀ (by positivity) (by positivity)).mpr (by nlinarith))
   exact ⟨by linarith [(spreadClump_deltaW0_asymptotics hM).1], hle_W0⟩
 
-/-- Genuine `10`-RH constraint bundle for Spread `Adv A` of block size `M` and tail penalty
-`p = exp(-log_inv_p)` at height `T`, including Check `#10` (`2 * ΔW_M(√M) ≤ log_inv_p`). -/
-def SpreadAdvA10RH (M : ℕ) (log_inv_p T : ℝ) : Prop :=
+/-- Minimal RH-consistency admissibility predicate for the spread-clump configuration of block
+size `M` and tail penalty `p = exp(-log_inv_p)` at height `T`, including intermediate-scale
+tail consistency (`2 * ΔW_M(√M) ≤ log_inv_p`). -/
+def SpreadClumpAdmissible (M : ℕ) (log_inv_p T : ℝ) : Prop :=
   spreadClumpC1 M ≤ Real.exp 1 ∧
   (∀ b : ℝ, 0 < b → spreadClumpH M b / b ≤ psiMaxSpread * Real.sqrt (M : ℝ)) ∧
   2 * (M : ℝ) ≤ L_T T / (2 * L_2 T) ∧
-  log_inv_p ≤ L_T T ∧
+  (L_2 T ≤ log_inv_p ∧ log_inv_p ≤ L_T T) ∧
   spreadClumpDeltaW0 M ≤ L_T T / 4 ∧
-  spreadClumpDeltaW0 M ≤ log_inv_p ∧
-  0 < log_inv_p ∧
-  L_2 T ≤ log_inv_p ∧
-  2 * Real.log (M : ℝ) ≤ log_inv_p ∧
   2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) ≤ log_inv_p
 
-/-- **Check `#10` Refutation of `v1 optimal-lambda` Spread `Adv A` (`check10_refutes_single_scale_spread_advA`):**
-For EVERY `ε ∈ (0, 1)`, `v1 optimal-lambda`'s `log(1/p) = (1 + ε) M log M` strictly violates Check `#10` at
-`b_* = √M` on `SpreadClumpExtremal` by `≥ ((1 - ε)/2) M log M` (limit `1 - ε > 0`). -/
+/-- **Intermediate-Scale Tail-Consistency Refutation (`check10_refutes_single_scale_spread_advA`):**
+For EVERY `ε ∈ (0, 1)`, the single-scale density penalty `log(1/p) = (1 + ε) M log M` strictly
+violates intermediate-scale consistency at `b_* = √M` by `≥ ((1 - ε)/2) M log M` (limit `1 - ε > 0`). -/
 theorem check10_refutes_single_scale_spread_advA {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M →
       ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) ≤
         2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ∧
-      ∀ T : ℝ, ¬ SpreadAdvA10RH M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
+      ∀ T : ℝ, ¬ SpreadClumpAdmissible M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
     Tendsto (fun M : ℕ =>
       (2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) /
         ((M : ℝ) * Real.log (M : ℝ))) atTop (𝓝 (1 - ε)) := by
@@ -164,7 +161,7 @@ theorem check10_refutes_single_scale_spread_advA {ε : ℝ} (hε0 : 0 < ε) (hε
   have hquant : ∀ M : ℕ, M₀ ≤ M →
       ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) ≤
         2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ∧
-      ∀ T : ℝ, ¬ SpreadAdvA10RH M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T := by
+      ∀ T : ℝ, ¬ SpreadClumpAdmissible M ((1 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T := by
     intro M hM
     have hM2 : 2 ≤ M := le_trans (le_max_left _ _) hM
     have hM_exp : Real.exp L_thr ≤ (M : ℝ) :=
@@ -181,8 +178,8 @@ theorem check10_refutes_single_scale_spread_advA {ε : ℝ} (hε0 : 0 < ε) (hε
     have hviol : ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) ≤
         2 * spreadClumpDeltaW M (Real.sqrt (M : ℝ)) - (1 + ε) * ((M : ℝ) * Real.log (M : ℝ)) := by
       nlinarith [hW, h1, hMpos, hMge2]
-    refine ⟨hviol, fun T h10 => ?_⟩
-    have hc10 := h10.2.2.2.2.2.2.2.2.2
+    refine ⟨hviol, fun T hadm => ?_⟩
+    have hc10 := hadm.2.2.2.2.2
     have hpos_v : 0 < ((1 - ε) / 2) * ((M : ℝ) * Real.log (M : ℝ)) := by positivity
     linarith
   have htend_inv_log : Tendsto (fun M : ℕ => (1 : ℝ) / Real.log (M : ℝ)) atTop (𝓝 0) :=
@@ -261,15 +258,15 @@ def c1RepairedThreshold (k ε : ℝ) : ℝ :=
       (max (2 * psiMaxSpread ^ 2)
         (max (1 / psiMaxSpread) (psiMaxSpread * Real.exp ((16 * k * Real.log 2 + 12 * k) / gap + 1))))))
 
-/-- **Repaired Spread `Adv A` Satisfies All `10/10` RH Constraints (`repaired_spread_advA_satisfies_10rh`):**
-For every `ε > 0`, `M ≥ 20⁴`, and `T ≥ 1000` obeying `CCM` and `L_2 T ≤ (2 + ε) M log M ≤ L_T T`,
-all 10 RH constraints (Check `#10` included) hold. -/
+/-- **Admissibility of the Spread-Clump Model (`repaired_spread_advA_satisfies_10rh`):**
+For every `ε > 0`, `M ≥ 20⁴`, and `T ≥ 1000` obeying the short-interval count cap and
+`L_2 T ≤ (2 + ε) M log M ≤ L_T T`, all minimal admissibility constraints hold. -/
 theorem repaired_spread_advA_satisfies_10rh {ε : ℝ} (hε : 0 < ε) :
     ∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M → ∀ T : ℝ, 1000 ≤ T →
       2 * (M : ℝ) ≤ L_T T / (2 * L_2 T) →
       L_2 T ≤ (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) →
       (2 + ε) * ((M : ℝ) * Real.log (M : ℝ)) ≤ L_T T →
-      SpreadAdvA10RH M ((2 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T := by
+      SpreadClumpAdmissible M ((2 + ε) * ((M : ℝ) * Real.log (M : ℝ))) T := by
   refine ⟨20 ^ 4, by norm_num, fun M hM T hT hCCM hL2_le hlogp_le => ?_⟩
   have hM2 : 2 ≤ M := by omega
   have hMpos_nat : 0 < M := by omega
@@ -303,10 +300,8 @@ theorem repaired_spread_advA_satisfies_10rh {ε : ℝ} (hε : 0 < ε) :
     have hrew : L_T T / (4 * L_2 T) * L_2 T = L_T T / 4 := by field_simp [hL2_pos.ne']
     linarith
   have hML_pos : 0 < (M : ℝ) * Real.log (M : ℝ) := mul_pos hMpos (by linarith)
-  refine ⟨hcl.1, hcl.2, hCCM, hlogp_le, hW0_le_LT4, ?_, by positivity, hL2_le, ?_, ?_⟩
-  · nlinarith [hW0_le_ML, hML_pos, hε]
-  · nlinarith [hMge4, hlogM_ge1, hε]
-  · nlinarith [(spreadClump_deltaW_bStar_asymptotics hM2).2, hW0_le_ML, hML_pos, hε]
+  refine ⟨hcl.1, hcl.2, hCCM, ⟨hL2_le, hlogp_le⟩, hW0_le_LT4, ?_⟩
+  nlinarith [(spreadClump_deltaW_bStar_asymptotics hM2).2, hW0_le_ML, hML_pos, hε]
 
 /-- **Exponential Decay of Repaired `10/10`-RH Spread `Adv A` for ALL `k ≤ 1` (`repaired_spread_advA_decays_k_le_one`):**
 Consistent with `B25V2-1`'s unconditional `O_{C₀}(T)` closure on `B₂(C₀)`. -/
@@ -658,15 +653,56 @@ theorem repaired_spread_advA_sharp_theta_B2 {k ε : ℝ} (hk : 1 < k) (_hε : 0 
   have hlogMne : Real.log (M_CCM T : ℝ) ≠ 0 := (Real.log_pos (by linarith)).ne'
   unfold repairedAdvAJNeg; rw [mul_div_cancel_right₀ _ hTpos, Real.log_exp]; field_simp [hLT, hMne, hlogMne]
 
+/-- **Sharp Phase-Plane Exponent `Θ_{B₂}(k) = (k - 1) / 2` & Full Admissibility at the CCM Cap:**
+For `1 < k` and `0 < ε < 2`, at `M_CCM(T) = ⌊L_T T / (4 L_2 T)⌋₊`, ALL admissibility constraints
+(including `L_2 T ≤ (2 + ε) M_CCM log M_CCM ≤ L_T T` and `2 M_CCM ≤ L_T / (2 L_2)`) hold
+eventually as `T → ∞`, and `log(repairedAdvAJNeg k ε (M_CCM T) T / T) / L_T T → thetaB2Sharp k - ε / 4`. -/
+theorem repaired_spread_advA_sharp_theta_B2_admissible {k ε : ℝ} (hk : 1 < k) (hε0 : 0 < ε) (hε2 : ε < 2) :
+    let M_CCM : ℝ → ℕ := fun T => Nat.floor (L_T T / (4 * L_2 T))
+    (∀ᶠ T : ℝ in atTop,
+      SpreadClumpAdmissible (M_CCM T) ((2 + ε) * ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ))) T) ∧
+    Tendsto (fun T : ℝ =>
+      Real.log (repairedAdvAJNeg k ε (M_CCM T) T / T) / L_T T)
+      atTop (𝓝 (thetaB2Sharp k - ε / 4)) := by
+  intro M_CCM
+  obtain ⟨hCCM_all, htend⟩ := repaired_spread_advA_sharp_theta_B2 hk hε0
+  refine ⟨?_, htend⟩
+  obtain ⟨M₀, _, hsat⟩ := repaired_spread_advA_satisfies_10rh hε0
+  obtain ⟨htM_nat, ht_ML_div_LT⟩ := tendsto_ccm_ML_div_LT
+  have h1_lt : (1 / 4 : ℝ) < 1 / (2 + ε) := by
+    rw [div_lt_div_iff₀ (by norm_num) (by linarith)]; linarith
+  have hlt_cap : ∀ᶠ T : ℝ in atTop, ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ)) / L_T T < 1 / (2 + ε) :=
+    ht_ML_div_LT.eventually (gt_mem_nhds h1_lt)
+  have hgt_low : ∀ᶠ T : ℝ in atTop, (1 / 8 : ℝ) < ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ)) / L_T T :=
+    ht_ML_div_LT.eventually (lt_mem_nhds (by norm_num : (1 / 8 : ℝ) < 1 / 4))
+  have hL2_small : ∀ᶠ T : ℝ in atTop, L_2 T / L_T T < 1 / 8 :=
+    tendsto_L2_div_LT_zero.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 8))
+  filter_upwards [eventually_ge_atTop (1000 : ℝ), htM_nat.eventually (eventually_ge_atTop M₀),
+    hlt_cap, hgt_low, hL2_small] with T hT hM hcap hlow hL2lt
+  have hLT_pos : 0 < L_T T := L_T_pos (by linarith [Real.pi_lt_four])
+  have hCCM : 2 * (M_CCM T : ℝ) ≤ L_T T / (2 * L_2 T) := hCCM_all T (by linarith)
+  have hhi : (2 + ε) * ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ)) ≤ L_T T := by
+    have h1 : ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ)) < L_T T / (2 + ε) := by
+      have hm := (div_lt_iff₀ hLT_pos).mp hcap
+      linarith [show (1 / (2 + ε)) * L_T T = L_T T / (2 + ε) by ring]
+    have h2 := (lt_div_iff₀ (by linarith : 0 < 2 + ε)).mp h1
+    linarith
+  have hlo : L_2 T ≤ (2 + ε) * ((M_CCM T : ℝ) * Real.log (M_CCM T : ℝ)) := by
+    have h1 : L_2 T < (1 / 8 : ℝ) * L_T T := (div_lt_iff₀ hLT_pos).mp hL2lt
+    have h2 : (1 / 8 : ℝ) * L_T T < (M_CCM T : ℝ) * Real.log (M_CCM T : ℝ) := (lt_div_iff₀ hLT_pos).mp hlow
+    have hML_pos : 0 < (M_CCM T : ℝ) * Real.log (M_CCM T : ℝ) := by nlinarith
+    nlinarith
+  exact hsat (M_CCM T) hM T hT hCCM hlo hhi
+
 end
 
 /-! ## Concrete Non-Vacuity Witness -/
 
-/-- Non-vacuity witness: Check `#10` refutation at `ε = 1/20`, repaired `10/10`-RH decay at `k = 1`,
-and matching quadratic sandwich at `k = 3/2, ε = 1/4`. -/
+/-- Non-vacuity witness: intermediate-scale refutation at `ε = 1/20`, exponential decay at `k = 1`,
+and matching quadratic lower bound at `k = 3/2, ε = 1/4`. -/
 example :
     (∃ M₀ : ℕ, 2 ≤ M₀ ∧ ∀ M : ℕ, M₀ ≤ M →
-      ∀ T : ℝ, ¬ SpreadAdvA10RH M ((21 / 20 : ℝ) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
+      ∀ T : ℝ, ¬ SpreadClumpAdmissible M ((21 / 20 : ℝ) * ((M : ℝ) * Real.log (M : ℝ))) T) ∧
     (∀ M : ℕ, 20 ^ 4 ≤ M → repairedAdvAJNeg 1 (1 / 20) M 1000 ≤
       Real.exp (-(1 / 20 : ℝ) * ((M : ℝ) * Real.log (M : ℝ))) * 1000) ∧
     (0 < cAdvRepaired (3 / 2) (1 / 4) ∧

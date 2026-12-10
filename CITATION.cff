@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this preprint, Lean 4 formalization, or FLINT verification suite, please cite it as below."
 type: software
-title: "Optimal-λ B₂(C₀) O(T) Closure, Peeled Shells, Shaved (log C₁)⁴ Harper Bounds, and Tail-1 Obstructions for Gonek–Hejhal Negative Moments Under the Riemann Hypothesis"
-version: "2.0.0"
+title: "Optimal-λ B₂(C₀) O(T) Closure, Peeled Shells, Shaved (log C₁)⁴ Harper Bounds, and Sharpness Examples for Gonek–Hejhal Negative Moments Under the Riemann Hypothesis"
+version: "3.0.0"
 doi: "10.5281/zenodo.24996920"
 date-released: "2026-12-10"
 license: MIT
@@ -14,17 +14,18 @@ authors:
     email: "syzroy@gmail.com"
 abstract: >-
   Assuming the Riemann Hypothesis (RH) alone—with no global zero-spacing, simplicity,
-  or bounded local zero density hypotheses—this paper establishes four structural
-  theorems for the Gonek–Hejhal discrete negative moments J₋ₖ(T): (1) optimal-λ
-  B₂(C₀) closure J₋ₖ(T; B₂(C₀)) ≪ T (log T)^((k−1)²) for all k ∈ (0, 1] (in particular
-  J₋₁(T; B₂(C₀)) ≪ T, completely eliminating Tail 2 at k ≤ 1), peeled bulk B₂⁽ʳ⁾(C₀)
-  and B₂_q(C₀) critical-curve closure, sharp Θ(B₂, k) = max(0, (k − 1)/2) for k
-  exceeding 1, and growing C₀⁎(T) ceilings; (2) all-k multi-scale bulk B_L and
-  shrinking-window B_W ⊆ B_L closures, shaved (log C₁)⁴ unweighted-partition Harper
-  for k exceeding 1, and a T₀-uniform linear Whitney-jump wall on B_Whit; (3) Check #10
-  refutation and repaired 10/10-RH Spread Adv A matching Θ(B₂, k) = (k − 1)/2,
-  10/10-RH Close-Pair Wall Z_pair, and the GUE β = 3 Hölder gap 5 + 2√6; and (4)
-  Tail-1 coupling obstructions via an exact Gaussian-copula conditional-shift law
-  (r_c(GC, β) = 0) and the saddle-decoupled b⁎(β) phase transition. Every numbered
-  Table-A result is formally verified end-to-end from Mathlib in Lean 4 across five
-  independent kernels in three languages.
+  or bounded local zero density hypotheses—this paper establishes Gonek–Hejhal-order
+  upper bounds for the discrete negative moments J₋ₖ(T) on explicit repulsion and
+  multi-scale bulk families: (1) optimal-λ halving of Littlewood's ceiling on B₂(C₀)
+  to (1/4) L_T + O(L_T L₃ / L₂), multiplicity-weighted discrete horizontal negative
+  moments M₋ₖ^hor(T; δ) ≪ T L_T δ^(−k²) for all k exceeding 1/2, optimal-λ B₂(C₀)
+  closure J₋ₖ(T; B₂(C₀)) ≪ T L_T^((k−1)²) for all k ∈ (0, 1] (eliminating Tail 2 at
+  k ≤ 1), peeled bulk B₂⁽ʳ⁾(C₀) and B₂q(C₀) critical-curve closure, Θ(B₂, k) ≤
+  max(0, (k − 1)/2) for k exceeding 1, and growing C₀⁎(T) ceilings; (2) all-k
+  multi-scale bulk B_L and shrinking-window B_W ⊆ B_L closures, exact ₂F₁ weight
+  and L¹-variance analysis, shaved (log C₁)⁴ unweighted-partition Harper for k
+  exceeding 1, and a T₀-uniform linear Whitney-jump wall on B_Whit; and (3) three
+  unconditional synthetic sharpness and obstruction models matching Θ(B₂, k) =
+  (k − 1)/2, isolating close-pair blowup in Tail 1, and establishing the GUE β = 3
+  Hölder gap 5 + 2√6. Every numbered Table-A result is formally verified end-to-end
+  from Mathlib in Lean 4 across five independent kernels in three languages.

@@ -6,13 +6,13 @@ SPDX-License-Identifier: Apache-2.0
 import SolutionOptB2
 import SolutionShavedHarper
 import SolutionWalls
-import SolutionObstructions
+import Headline
 import MultiscaleBulk.KnownExternalInputs
 
 /-!
 # Complete Zero-`sorry` Solution Barrel (`Solution.lean`)
 
-Re-exports all four Table-A comparator-verified solution shards (`SolutionOptB2`,
-`SolutionShavedHarper`, `SolutionWalls`, `SolutionObstructions`) alongside the strictly segregated
-Table-B formalized known external prerequisites (`MultiscaleBulk.KnownExternalInputs`).
+Re-exports all three Table-A comparator-verified solution shards (`SolutionOptB2`,
+`SolutionShavedHarper`, `SolutionWalls`), the raw-Mathlib showcase (`Headline`), and the strictly
+segregated Table-B formalized known external prerequisites (`MultiscaleBulk.KnownExternalInputs`).
 -/

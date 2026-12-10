@@ -12,17 +12,18 @@ import MultiscaleBulk.Obstructions.AdmissibleHolder
 import MultiscaleBulk.TargetCAux.AdaptiveShellsAndClosePair
 
 /-!
-# `10/10`-RH Close-Pair Wall `Z_pair` & GUE `β`-Repulsion Hölder Gap (`ClosePairWall`)
+# Isolated Close-Pair Obstruction `Z_pair` & GUE `β`-Repulsion Hölder Gap (`ClosePairWall`)
 
-100% pure-Mathlib (`Bucket B = 0`, zero `sorry`, zero custom axioms, zero proxies) formalization of
-Paper B2-5 `v2.0.0` (`optimal-lambda closure` Theorem 2(2)–(3)):
+100% pure-Mathlib (zero `sorry`, zero custom axioms) formalization of Section 4
+Propositions 4.2–4.3:
 
-1. **Genuine Finite Close-Pair Zero-Configuration Model (`closePairJNeg`, `closePairJHalf`, `ClosePair10RH`):**
+1. **Genuine Finite Close-Pair Zero-Configuration Model (`closePairJNeg`, `closePairJHalf`, `ClosePairAdmissible`):**
    Constructs `closePairCount a T = ⌊(1 / (4π)) T (L_T T)^{1 - a}⌋₊` isolated close pairs of
    normalized separation `Δ = (L_T T)^{-d}` and fraction `p = (L_T T)^{-a}` (`a ≥ 1`, `a / 2 < d ≤ a`),
    with genuine nearest-partner Hadamard repulsion `1 + Δ^{-2}` summed over all `2 * closePairCount`
-   planted zeros. Proves (`close_pair_wall_10rh_and_blowup`) all 10 RH constraints and sharp
-   `cPairWall * T * (L_T T)^{2d - a} ≤ closePairJNeg a d T` (`≫ T Δ_min⁻¹` at `a = d`).
+   planted zeros. Proves (`close_pair_wall_10rh_and_blowup`) all five minimal admissibility constraints
+   in `ClosePairAdmissible` and sharp `cPairWall * T * (L_T T)^{2d - a} ≤ closePairJNeg a d T`
+   (`≫ T Δ_min⁻¹` at `a = d`).
 2. **Genuine `β`-Repulsion (`β > 2`) Hölder Critical Separation Threshold:**
    - `beta_repulsion_pair_shell_holder_bound`: genuine Mathlib `Finset` Hölder (`Real.inner_le_Lp_mul_Lq`)
      on dyadic pair shells `S_j^{pair} ∩ B_L^{(1)}`;
@@ -60,7 +61,7 @@ def closePairCount (a T : ℝ) : ℕ :=
 def closePairLocalC1 (d T : ℝ) : ℝ :=
   1 + 1 / (closePairDelta d T) ^ 2
 
-/-- Genuine finite-sum `J_{-1}` observable of the `10/10`-RH Close-Pair Wall `Z_pair`. -/
+/-- Genuine finite-sum `J_{-1}` observable of the isolated close-pair model `Z_pair`. -/
 def closePairJNeg (a d T : ℝ) : ℝ :=
   ∑ _j ∈ Finset.range (2 * closePairCount a T),
     (alpha0 T) ^ 2 * closePairLocalC1 d T * L_T T
@@ -73,29 +74,24 @@ def closePairJHalf (a d T : ℝ) : ℝ :=
 /-- Universal lower constant `c_pair = π / 2 > 0` in `c_pair * T * (L_T T)^{2d - a} ≤ closePairJNeg a d T`. -/
 def cPairWall : ℝ := Real.pi / 2
 
-/-- Genuine `10`-RH constraint bundle for the isolated Close-Pair Wall `Z_pair(a, d)` at height `T`. -/
-def ClosePair10RH (a d T : ℝ) : Prop :=
+/-- Minimal non-redundant admissibility predicate for the isolated close-pair configuration
+`Z_pair(a, d)` at height `T`. -/
+def ClosePairAdmissible (a d T : ℝ) : Prop :=
   1 ≤ closePairCount a T ∧
   (closePairCount a T : ℝ) ≤ T / (4 * Real.pi) ∧
-  closePairJHalf a d T ≤ 2 * T * (L_T T) ^ (1 / 4 : ℝ) ∧
-  (2 : ℝ) ≤ L_T T / (4 * L_2 T) ∧
-  (∀ b : ℝ, 0 ≤ b →
-    Real.log (((1 + b) ^ 2 + (closePairDelta d T) ^ 2) / (1 + (closePairDelta d T) ^ 2)) ≤
-      2 * Real.log (1 + b)) ∧
   (0 < closePairDelta d T ∧ closePairDelta d T < 1) ∧
   (0 < closePairFrac a T ∧ closePairFrac a T ≤ (L_T T)⁻¹) ∧
-  2 * Real.log (1 / closePairDelta d T) ≤ L_T T / 4 ∧
-  Real.log (L_T T) ≤ Real.log (1 / closePairFrac a T) ∧
-  0 < Real.log (1 / closePairFrac a T)
+  closePairJHalf a d T ≤ 2 * T * (L_T T) ^ (1 / 4 : ℝ) ∧
+  2 * Real.log (1 / closePairDelta d T) ≤ L_T T / 4
 
-/-- **Close-Pair Wall `Z_pair`: `10/10`-RH Admissibility & Sharp Blowup (`close_pair_wall_10rh_and_blowup`):**
+/-- **Isolated Close-Pair Obstruction `Z_pair` (`close_pair_wall_10rh_and_blowup`):**
 For EVERY `a ≥ 1` and `d` with `a / 2 < d ≤ a`, there exists `T₀ ≥ 1000` such that for all `T ≥ T₀`,
-`ClosePair10RH a d T` holds and `cPairWall * T * (L_T T)^{2d - a} ≤ closePairJNeg a d T`
+`ClosePairAdmissible a d T` holds and `cPairWall * T * (L_T T)^{2d - a} ≤ closePairJNeg a d T`
 (`cPairWall * T * (closePairDelta d T)⁻¹ ≤ closePairJNeg d d T` at `a = d`). -/
 theorem close_pair_wall_10rh_and_blowup {a d : ℝ} (ha : 1 ≤ a) (hd_lo : a / 2 < d) (hd_hi : d ≤ a) :
     0 < cPairWall ∧
     ∃ T₀ : ℝ, 1000 ≤ T₀ ∧ ∀ T : ℝ, T₀ ≤ T →
-      ClosePair10RH a d T ∧
+      ClosePairAdmissible a d T ∧
       cPairWall * T * (L_T T) ^ (2 * d - a) ≤ closePairJNeg a d T ∧
       (a = d → cPairWall * T * (closePairDelta d T)⁻¹ ≤ closePairJNeg a d T) := by
   have hd_pos : 0 < d := by linarith
@@ -235,10 +231,8 @@ theorem close_pair_wall_10rh_and_blowup {a d : ℝ} (ha : 1 ≤ a) (hd_lo : a / 
     have h1 : 8 * d * Real.log (L_T T) ≤ L_T T := by
       have hm := (div_le_div_iff₀ hLT_pos (by positivity)).mp hlt.le; linarith
     linarith
-  have h10 : ClosePair10RH a d T :=
-    ⟨hK_ge1, hK_mont, hJHalf, hCCM, fun b hb => peeled_neighbor_kernel_bound hb (closePairDelta d T),
-      ⟨hDelta_pos, hDelta_lt1⟩, ⟨hFrac_pos, hFrac_le⟩, hBFH_ceil,
-      by rw [hlog_inv_frac]; nlinarith [hlogLT_pos, ha], by rw [hlog_inv_frac]; positivity⟩
+  have h10 : ClosePairAdmissible a d T :=
+    ⟨hK_ge1, hK_mont, ⟨hDelta_pos, hDelta_lt1⟩, ⟨hFrac_pos, hFrac_le⟩, hJHalf, hBFH_ceil⟩
   have hC1_ge : (L_T T) ^ (2 * d) ≤ closePairLocalC1 d T := by
     unfold closePairLocalC1 closePairDelta
     have heq : 1 / ((L_T T) ^ (-d)) ^ 2 = (L_T T) ^ (2 * d) := by
@@ -437,11 +431,11 @@ end
 
 /-! ## Concrete Non-Vacuity Witness -/
 
-/-- Non-vacuity witness: `10/10`-RH Close-Pair Wall `Z_pair` at `(a, d) = (2, 3/2)` and GUE
+/-- Non-vacuity witness: isolated close-pair obstruction `Z_pair` at `(a, d) = (2, 3/2)` and GUE
 `β = 3` Hölder critical separation threshold `5 + 2√6 ∈ (9.898, 9.900)`. -/
 example :
     (0 < cPairWall ∧ ∃ T₀ : ℝ, 1000 ≤ T₀ ∧ ∀ T : ℝ, T₀ ≤ T →
-      ClosePair10RH 2 (3 / 2) T ∧ cPairWall * T * (L_T T) ^ (1 : ℝ) ≤ closePairJNeg 2 (3 / 2) T) ∧
+      ClosePairAdmissible 2 (3 / 2) T ∧ cPairWall * T * (L_T T) ^ (1 : ℝ) ≤ closePairJNeg 2 (3 / 2) T) ∧
     (pairHolderDCrit 3 = 5 + 2 * Real.sqrt 6 ∧ (9.898 : ℝ) < pairHolderDCrit 3) := by
   obtain ⟨hc, T₀, hT₀, hwall⟩ := close_pair_wall_10rh_and_blowup (a := 2) (d := 3 / 2)
     (by norm_num) (by norm_num) (by norm_num)

@@ -5,13 +5,14 @@ SPDX-License-Identifier: Apache-2.0
 -/
 import MultiscaleBulk.PaperDefs
 import MultiscaleBulk.OptB2Closure.Main
+import MultiscaleBulk.B2Collapse.HorMomentBFHThm13
 import Mathlib.Tactic
 
 /-!
-# Zero-`sorry` Solution — Shard 1: Optimal-`λ_*` `B₂(C₀)` Closure, Peeled Shells & `B_{2q}` (`SolutionOptB2`)
+# Zero-`sorry` Solution — Shard 1: Optimal-`λ_*` `B₂(C₀)` Closure, Discrete `k > 1/2` Moments, Peeled Shells & `B_{2q}` (`SolutionOptB2`)
 
-Discharges every Table-A theorem of `StatementOptB2.lean` directly from pure Mathlib with zero
-`sorry` and zero custom axioms.
+Discharges every Table-A theorem and proposition of `StatementOptB2.lean` directly from pure
+Mathlib with zero `sorry` and zero custom axioms.
 -/
 
 set_option autoImplicit false
@@ -20,10 +21,27 @@ open scoped BigOperators Classical
 open Complex Real Finset Filter Set
 open MultiscaleBulk.Bulk
 open MultiscaleBulk.PaperDefs
+open MicroWindow.SeamC (W_delta)
 
 namespace MultiscaleBulk.Paper
 
 noncomputable section
+
+theorem prop_b2_quarter_ceiling {C₀ : ℝ} (hC₀ : 2 ≤ C₀) :
+    ∃ C_ceil T₀ : ℝ, 0 < C_ceil ∧ 1000 ≤ T₀ ∧
+      ∀ {T : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        ∀ {ρ₀ : ℂ}, ρ₀ ∈ B_2 T C₀ → T ≤ ρ₀.im → ρ₀.im ≤ 2 * T →
+          W_delta (alpha0 T) ρ₀.im ≤
+            (1 / 4 : ℝ) * L_T T + C_ceil * (L_T T * L_3 T / L_2 T) :=
+  MultiscaleBulk.OptB2Closure.W_delta_ceiling_B2 hC₀
+
+theorem prop_discrete_hor_moment_gt_half {k : ℝ} (hk : 1 / 2 < k) :
+    ∃ c_k K_hor T₀ : ℝ, 1 ≤ c_k ∧ 0 < K_hor ∧ 1000 ≤ T₀ ∧
+      ∀ {T δ : ℝ}, RiemannHypothesis → T₀ ≤ T →
+        c_k * (L_T T) ^ (-(1 / (2 * k))) * (L_2 T) ^ (-(1 : ℝ)) ≤ δ →
+        δ ≤ 1 / 2 →
+        M_hor_total k T δ ≤ K_hor * T * L_T T * δ ^ (-(k ^ 2)) :=
+  MultiscaleBulk.B2Collapse.M_hor_total_bfh_thm13 hk
 
 theorem thm1_opt_lambda_b2_closure (hRH : RiemannHypothesis)
     {k C₀ : ℝ} (hk0 : 0 < k) (hk1 : k ≤ 1) (hC₀ : 2 ≤ C₀) :
