@@ -18,7 +18,7 @@ machine verification, while keeping them **completely excluded** from Table A (`
 1. **Littlewood (1924) / Carneiro–Chandee–Milinovich (2013) Short-Interval Zero Count**
    (`known_ccm_short_interval_zero_count`):
    `|N(t, t + h) - (h / (2π)) L_T| ≤ C_CCM (L_T / L_2)` for `t ∈ [T/2, 3T]`, `h ∈ [0, 1]`.
-2. **Companion Paper II (`Sun2026MicroWindow`, Zenodo `10.5281/zenodo.24990953` `v1.2.0` /
+2. **Companion Paper II (`Sun2026MicroWindow`, Zenodo Concept DOI `10.5281/zenodo.24990953` /
    `PALOMAR-2026-12-09-000044`) `k = 1/2` Micro-Window Horizontal Bridge**
    (`known_companion_khalf_micro_window_bridge`):
    `M_{-1/2}^{hor}(T; δ) ≤ K_hor * T * L_T * δ^{-1/4}` for `c / L_T ≤ δ ≤ 1/2`.

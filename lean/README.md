@@ -14,7 +14,7 @@ To keep sandboxed kernel replay and NDJSON proof-closure verification fast and p
 
 | Shard | Spec (`by sorry`) | Solution | Config | # |
 |---|---|---|---|---|
-| **Shard 1** (Optimal $\lambda_{\ast}$ $B_2$, $1/4$ Ceiling, Discrete $k > 1/2$, $B_2^{(r)}$, $B_{2q}$) | [`StatementOptB2.lean`](StatementOptB2.lean) | [`SolutionOptB2.lean`](SolutionOptB2.lean) | [`comparator-opt-b2.json`](comparator-opt-b2.json) | 7 |
+| **Shard 1** (Optimal $`\lambda_{\ast}`$ $B_2$, $1/4$ Ceiling, Discrete $k > 1/2$, $`B_2^{(r)}`$, $`B_{2q}`$) | [`StatementOptB2.lean`](StatementOptB2.lean) | [`SolutionOptB2.lean`](SolutionOptB2.lean) | [`comparator-opt-b2.json`](comparator-opt-b2.json) | 7 |
 | **Shard 2** (Bulk $`B_{\mathrm{L}}`$ / $`B_{\mathrm{W}}`$, $`{}_2F_1`$, Shaved Harper, Whitney) | [`StatementShavedHarper.lean`](StatementShavedHarper.lean) | [`SolutionShavedHarper.lean`](SolutionShavedHarper.lean) | [`comparator-shaved-harper.json`](comparator-shaved-harper.json) | 5 |
 | **Shard 3** (Section 4 Sharpness & Obstruction Examples) | [`StatementWalls.lean`](StatementWalls.lean) | [`SolutionWalls.lean`](SolutionWalls.lean) | [`comparator-walls.json`](comparator-walls.json) | 3 |
 

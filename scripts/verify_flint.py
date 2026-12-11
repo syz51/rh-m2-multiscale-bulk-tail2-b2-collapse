@@ -2,7 +2,7 @@
 """Self-contained 65- and 95-digit FLINT/Arb numerical verification suite for
 "Optimal-Lambda B_2(C_0) O(T) Closure, Peeled Shells, Shaved (log C_1)^4 Harper
 Bounds, and Sharpness Examples for Gonek-Hejhal Negative Moments Under the
-Riemann Hypothesis" (v3.0.0).
+Riemann Hypothesis" (v3.0.1).
 
 Independently certifies the genuine quadrature, transcendental-integral,
 hypergeometric-series, and 1024-term spread-clump quantities reported in Table 4

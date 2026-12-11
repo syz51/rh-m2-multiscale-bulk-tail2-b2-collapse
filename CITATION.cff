@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this preprint, Lean 4 formalization, or FLINT verification suite, please cite it as below."
 type: software
 title: "Optimal-λ B₂(C₀) O(T) Closure, Peeled Shells, Shaved (log C₁)⁴ Harper Bounds, and Sharpness Examples for Gonek–Hejhal Negative Moments Under the Riemann Hypothesis"
-version: "3.0.0"
+version: "3.0.1"
 doi: "10.5281/zenodo.24996920"
-date-released: "2026-12-10"
+date-released: "2026-12-11"
 license: MIT
 repository-code: "https://github.com/syz51/rh-m2-multiscale-bulk-tail2-b2-collapse"
 authors:

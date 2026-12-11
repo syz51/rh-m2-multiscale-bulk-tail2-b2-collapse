@@ -1,5 +1,5 @@
 name = "rh-m2-multiscale-bulk-tail2-b2-collapse"
-version = "3.0.0"
+version = "3.0.1"
 defaultTargets = [
   "SolutionOptB2",
   "SolutionShavedHarper",
